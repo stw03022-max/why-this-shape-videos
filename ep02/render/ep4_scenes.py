@@ -154,8 +154,8 @@ def gauge(cx,cz,r,deg,col,y=-.9,lim=45,num=None,size=1.):
 def s_one(u):
     """구멍 하나 있는 사람용 낙하산: 여전히 30도 넘게 흔들린다"""
     s,P=start(.2);t=sec(u,5.4);sky((6,8,3.),7.,12.,top=(.01,.04,.13),low=(.24,.16,.16));k=float(sm(.22,.45,u));a=math.radians(32)*(.35+.65*k);M=pose(swing(t,a,2.4),0,(0,0,0),pv=.35);canopy(P,M,"new",vent=.09,wob=.25,t=t);jumper(P,M,-1.95*3.5);jet(P,M,.09,.8,t*.9,n=500,h=3.5)
-    if u>.42: g=float(sm(.42,.55,u));gauge(0,.35*3.5,8.0,32*g,(1.,.22,.03),num="30°" if g>.6 else None)
-    q=float(sm(.15,.45,u));C.cam(tuple(mix((-3.5,-11.,8.5),(0,-21.5,-3.),q)),tuple(mix((0,0,1.6),(0,0,-3.0),q)),31)
+    if u>.42: g=float(sm(.42,.55,u));gauge(0,.35*3.5,8.0,32*g,(1.,.22,.03));g>.6 and digits("30°",(6.15,-1.2,-1.3),2.3,(1.,.13,.01),.75)
+    q=float(sm(.15,.45,u));C.cam(tuple(mix((-3.5,-11.,8.5),(.9,-24.,-3.),q)),tuple(mix((0,0,1.6),(.9,0,-3.0),q)),31)
 def s_big(u):
     """구멍이 너무 크면 제대로 펴지지 않고 흐물거린다"""
     s,P=start(.2);t=sec(u,4.);sky((6,8,3.),7.,12.,top=(.01,.04,.13),low=(.24,.16,.16));v=.09+.47*float(sm(.10,.42,u));k=float(sm(.46,.85,u));M=pose(swing(t,.22,2.4)+.16*k*math.sin(t*5),.12*k,(0,0,0));canopy(P,M,"new",vent=v,full=1-.47*k,wob=.25+1.1*k,t=t*1.5,cross=v<.12);jet(P,M,v,1.,t,n=1800,h=5.);jumper(P,M,-1.95*3.5);C.cam(tuple(mix((-3.2,-11.5,8.2),(-3.,-16.,2.5),float(sm(.3,.8,u)))),tuple(mix((0,0,1.4),(0,0,-1.6),float(sm(.3,.8,u)))),31)
@@ -170,7 +170,7 @@ def s_slots(u):
     C.cam(tuple(mix((-4.2,-12.5,9.2),(-2.6,-9.6,6.6),u)),(0,0,.95),31)
 def s_pair(u,ring=False):
     """흔들림 비교: 천 하나짜리 30도 / 틈을 낸 것 3도"""
-    s,P=start(.2);t=sec(u,3.);sky((6,8,3.),7.,12.,top=(.01,.04,.13),low=(.24,.16,.16));d=3 if ring else 32;M=pose(swing(t,math.radians(d),2.4),0,(0,0,0),pv=.35);canopy(P,M,"new",vent=.07,gaps=OG if ring else (),wob=.08 if ring else .25,t=t);jumper(P,M,-1.95*3.5);gauge(0,.35*3.5,7.2,d,(.08,1.,.35) if ring else (1.,.22,.03));digits("3°" if ring else "30°",(6.3,-1.2,-1.2),2.6,(.02,.85,.22) if ring else (1.,.13,.01),.75);C.cam((0,-23.,-1.5),(.55,0,-2.45),50)
+    s,P=start(.2);t=sec(u,3.);sky((6,8,3.),7.,12.,top=(.01,.04,.13),low=(.24,.16,.16));d=3 if ring else 32;M=pose(swing(t,math.radians(d),2.4),0,(0,0,0),pv=.35);canopy(P,M,"new",vent=.07,gaps=OG if ring else (),wob=.08 if ring else .25,t=t);jumper(P,M,-1.95*3.5);gauge(0,.35*3.5,7.2,d,(.08,1.,.35) if ring else (1.,.22,.03));digits("3°" if ring else "30°",(4.85 if ring else 6.3,-1.2,-1.0 if ring else -1.2),2.5 if ring else 2.6,(.02,.85,.22) if ring else (1.,.13,.01),.75);C.cam((0,-23.,-1.5),(.55,0,-2.45),50)
 def sea(P,z,k=.02,col=(.006,.020,.035)):
     m=C.mat("바다",col,.16,var=0.);n=m.node_tree.nodes;l=m.node_tree.links;g=n.new("ShaderNodeNewGeometry");w=n.new("ShaderNodeTexNoise");w.inputs["Scale"].default_value=.32;w.inputs["Detail"].default_value=9;w.inputs["Roughness"].default_value=.62;l.new(g.outputs["Position"],w.inputs["Vector"]);b=n.new("ShaderNodeBump");b.inputs["Strength"].default_value=.9;b.inputs["Distance"].default_value=1.3;l.new(w.outputs[0],b.inputs["Height"]);l.new(b.outputs[0],n["Principled BSDF"].inputs["Normal"]);mesh("바다",[(-900,-120,z),(900,-120,z),(900,1500,z),(-900,1500,z)],[(0,1,2,3)],m)
 def s_apollo(u):
@@ -187,7 +187,7 @@ def s_sunset(u):
     s,P=start(.25);t=sec(u,4.);sky((-.6,20,1.5),6.,16.,low=(.90,.34,.10),top=(.02,.035,.11),fill=.9,cloud=.45);g=C.mat("들",(.020,.022,.012),.95,var=.2,bump=.6,bscale=3);mesh("땅",[(-900,-60,0),(900,-60,0),(900,1500,0),(-900,1500,0)],[(0,1,2,3)],g);T=(C.mat("줄기",(.02,.012,.008),.9),C.mat("잎",(.016,.020,.008),.9,var=0.));rg=np.random.default_rng(8)
     for i in range(16): tree(P,(rg.uniform(-60,60),rg.uniform(70,130),0),rg.uniform(6,10),i,T)
     sundisc((-6,170,13.),8.,(1.,.42,.12),9.);M=pose(.035*math.sin(t*1.3),0,(.4,14,18.5-6.2*u));canopy(P,M,"new",vent=.08,gaps=OG,wob=.07,t=t);jumper(P,M,-1.95*3.5);haze(.0028,(.62,.24,.09));C.cam((float(mix(-.8,.2,u)),-11.,2.1),(0,14,float(mix(12.2,10.4,u))),31)
-SH=dict(구멍=(s_vent,.55),메움=(lambda u:s_vent(u,close=float(sm(.05,.75,u)),mats="new" if u<.35 else "old"),.45),난리=(s_old,.45),떠오름=(s_rise,.55),끊음=(s_cut,.62),펴짐=(s_open,.75),내려다봄=(s_down,.45),구경꾼=(s_crowd,.7),말=(s_horse,.6),왜=(lambda u:s_old(u,(44,40),True),.3),자름=(s_slice,.7),갇힘=(lambda u:s_slice(u,f0=150,mode="갇힘"),.7),넘침=(lambda u:s_slice(u,f0=50,rate=24.6,mode="넘침"),.7),번갈아=(lambda u:s_slice(u,f0=50+3.65*24.6,rate=24.6,mode="번갈아"),.2),뒤집기=(s_flip,.62),원뿔=(s_cone,.6),부서짐=(s_break,.6),빈하늘=(s_empty,.5),뚫림=(s_pop,.72),한구멍=(s_one,.75),큰구멍=(s_big,.75),틈=(s_slots,.8),샘=(lambda u:s_slice(u,"틈",80,24,"샘"),.6),비교위=(s_pair,.4),비교아래=(lambda u:s_pair(u,True),.4),우주선=(s_apollo,.6),올려다봄=(lambda u:s_vent(u,True),.6),노을=(s_sunset,.6))
+SH=dict(구멍=(s_vent,.55),메움=(lambda u:s_vent(u,close=max(.001,float(sm(.05,.75,u))),mats=os.environ.get("MEUM") or ("new" if u<.35 else "old")),.45),난리=(s_old,.45),떠오름=(s_rise,.55),끊음=(s_cut,.62),펴짐=(s_open,.75),내려다봄=(s_down,.45),구경꾼=(s_crowd,.7),말=(s_horse,.6),왜=(lambda u:s_old(u,(44,40),True),.3),자름=(s_slice,.7),갇힘=(lambda u:s_slice(u,f0=150,mode="갇힘"),.7),넘침=(lambda u:s_slice(u,f0=50,rate=24.6,mode="넘침"),.7),번갈아=(lambda u:s_slice(u,f0=50+3.65*24.6,rate=24.6,mode="번갈아"),.2),뒤집기=(s_flip,.62),원뿔=(s_cone,.6),부서짐=(s_break,.6),빈하늘=(s_empty,.5),뚫림=(s_pop,.72),한구멍=(s_one,.75),큰구멍=(s_big,.75),틈=(s_slots,.8),샘=(lambda u:s_slice(u,"틈",80,24,"샘"),.6),비교위=(s_pair,.4),비교아래=(lambda u:s_pair(u,True),.4),우주선=(s_apollo,.6),올려다봄=(lambda u:s_vent(u,True),.6),노을=(s_sunset,.6))
 def main():
     a=argparse.ArgumentParser();a.add_argument("out");a.add_argument("--shots",default=",".join(SH));a.add_argument("--u",type=float);a.add_argument("--size",default="360x640");a.add_argument("--spp",type=int,default=6);a=a.parse_args();os.makedirs(a.out,exist_ok=True)
     for n in a.shots.split(","):
