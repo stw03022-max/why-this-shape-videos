@@ -142,7 +142,7 @@ def jet(P,M,v,k,t,R=3.5,n=1500,ring=None,h=5.5,seed=3):
         if E: cords("솟음",E,r,m,M,0)
 def s_pop(u):
     """꼭대기가 팽팽해지다가 뻥 뚫리고 공기가 솟는다"""
-    s,P=start(.2);t=sec(u,3.4);sky((5,8,2.6),7.5,4.,top=(.008,.024,.08));b=.56;k=np.clip((u-b)/.10,0,1);v=.17*float(1-math.exp(-4*k)*math.cos(6*k)) if u>b else 0.;pre=float(sm(.10,b,u))*(u<=b);M=pose(.10*math.sin(t*2.6)*(1-k),0,(0,0,0));canopy(P,M,"old",vent=v,wob=.25+.5*pre*(1-k),t=t*1.4,cross=False)
+    s,P=start(.2);t=sec(u,3.4);sky((5,8,2.6),7.5,4.,top=(.008,.024,.08));b=.56;k=np.clip((u-b)/.10,0,1);v=.17*float(1-math.exp(-4*k)*math.cos(6*k)) if u>b else 0.;pre=float(sm(.10,b,u))*(u<=b);M=pose(.10*math.sin(t*2.6)*(1-k),0,(0,0,0));canopy(P,M,"old",vent=v,wob=.25+.5*pre*(1-k),t=t*1.4,cross=False);basket(P,M,-1.95*3.5,1.25)
     if u<=b: g=C.glow("눌린공기",(.10,.50,1.),.5*pre,.025*pre+.001,rim=False);C.surf("눌림",lambda a,c:tuple(M@V(tuple(shape(np.array([.30*a]),np.array([2*PI*c]),3.5,.8,24,1.,0.,.0,0.,0.)[0]*np.array((1,1,1+.030*pre)))))[:3],8,40,g,cv=True)
     else: jet(P,M,.17,min(1.,(u-b)*12),(u-b)*2.8 if (u-b)<.35 else (u-b)*2.8,n=2600);C.light("POINT",(0,0,3.4),240*float(math.exp(-(u-b)*9))+30,(.45,.75,1.),.3)
     q=float(sm(.05,b,u));w=float(sm(b,1,u));C.cam(tuple(np.array(mix((-7.,-11.,9.),(-2.6,-5.4,8.2),q))*(1-w)+np.array((-4.6,-9.6,9.6))*w),tuple(mix((0,0,.8),(0,0,2.4),q)*(1-w)+np.array((0,0,2.6))*w),32,roll=.02*math.sin(t*30)*pre)
