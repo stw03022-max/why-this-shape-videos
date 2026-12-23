@@ -32,7 +32,7 @@ def captions():
             if need>0 and room>0 and q["t"][0]-p["t"][1]<.05: m=round(min(need+.005,room,.18-q.get("late",0)),3);p["t"][1]=round(p["t"][1]+m,3);q["t"][0]=round(q["t"][0]+m,3);q["late"]=q.get("late",0)+m
             elif need>0 and q["t"][0]-p["t"][1]>=.05: p["t"][1]=round(min(p["t"][1]+need+.005,q["t"][0]-.02),3)
     s=lambda a,b,x:C.append(dict(t=[round(a,2),round(b,2)],pos="top",y=402,ko=x,en="-",small=True))
-    s(A(2,.1),A(2,3.9),"파리 몽소 공원 · 가르느랭");s(A(6,1.6),A(6,6.9),"공기 흐름은 직접 계산한 것");s(A(7,.1),A(8,-.2),"공기 흐름은 직접 계산한 것");s(A(8,3.95),A(9,-.1),"1837년 · 로버트 코킹의 낙하산");s(A(13,1.3),A(14,-.1),"틈은 잘 보이게 크게 그린 것");s(A(14,1.45),A(15,-.1),"미 해군 낙하산 설계 교본");s(A(15,.1),A(15,4.0),"아폴로 우주선")
+    s(A(2,.1),A(2,3.9),"파리 몽소 공원 · 가르느랭");s(A(6,1.6),A(6,6.9),"공기 흐름은 직접 계산한 것");s(A(7,.1),A(8,-.2),"공기 흐름은 직접 계산한 것");s(A(8,3.95),A(9,-.1),"1837년 · 로버트 코킹의 낙하산");s(A(13,1.3),A(14,-.1),"틈은 잘 보이게 크게 그린 것");s(A(14,1.45),A(15,-.1),"미 해군 낙하산 설계 교본");s(A(15,.1),A(15,4.0),"아폴로 우주선");C[-1]["y"]=1010
     return C
 def sound(vd,out):
     import soundfile as sf,mix;from scipy.signal import butter,sosfilt,resample_poly
