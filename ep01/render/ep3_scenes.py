@@ -52,7 +52,7 @@ def s_swell(u,water=False):
     """몸통이 비치며 속에 공기가 차고 부푼다(움직임은 크게 과장)"""
     s,M=start(.1);k=float(sm(.25,.8,u)) if not water else .5-.5*math.cos(u*2*PI*3);B.FOG=(.01,.03,.06);g=C.glow("껍질빛",(.12,.45,.9),.7,.10);F=lambda r:(lambda a,b:(-3.4+6.8*a,-(r*(1+.13*k*math.sin(PI*a)**.5))*math.cos(2*PI*b),(r*(1+.13*k*math.sin(PI*a)**.5))*math.sin(2*PI*b)));C.surf("비친껍질",F(R),40,96,g,cv=True)
     for x in np.arange(-3.06,3.2,.51): r=R*(1+.13*k*math.sin(PI*(x+3.4)/6.8)**.5)-.02;C.tube("뼈대",[(x,-r*math.cos(t),r*math.sin(t)) for t in np.linspace(0,2*PI,72)],.022,M["alud"],2)
-    rg=np.random.default_rng(2);n=int(300+1900*k);x=rg.uniform(-3.2,3.2,n);r=R*(1+.13*k)*.93*np.sqrt(rg.random(n));t=rg.uniform(0,2*PI,n)+u*2;c=B.cloud("공기",C.mat("공기알",(.20,.62,1.),emit=1.1,var=0.));B.setc(c,np.c_[x,r*np.cos(t),r*np.sin(t)],np.full(n,.016))
+    rg=np.random.default_rng(2);ka=float(sm(0,.32,u)) if not water else k;n=int(150+2050*ka);x=rg.uniform(-3.2,3.2,2200)[:n];r=R*(1+.13*k)*.93*np.sqrt(rg.random(2200)[:n]);t=rg.uniform(0,2*PI,2200)[:n]+u*2;c=B.cloud("공기",C.mat("공기알",(.20,.62,1.),emit=1.1,var=0.));B.setc(c,np.c_[x,r*np.cos(t),r*np.sin(t)],np.full(n,.016))
     ar=C.mat("화살",(1.,.26,.02),emit=1.1,var=0.)
     for a in np.linspace(-.6,3.7,9):
         for x in(-1.9,0,1.9):
@@ -60,7 +60,7 @@ def s_swell(u,water=False):
     if water:
         digits(f"{int(1230+1830*u):,}",(0,-.6,2.75),.85,(.40,.75,1.),1.6)
         for x in(-1,1): C.tube("호스",[(x*3.4,0,0),(x*4.3,-.3,-.3),(x*4.7,-.6,-1.4),(x*5.2,-1.,-3.)],.12,M["rub"],4)
-    dusk((-6,-5,4),2.2,4.,low=(.10,.20,.36),fill=.35);C.cam(tuple(mix((-7.8,-6.6,3.0),(-5.6,-8.4,1.4),u)),(0,0,0),36)
+    dusk((-6,-5,4),2.2,4.,low=(.10,.20,.36),fill=.35);C.cam(tuple(mix((-7.8,-6.6,3.0),(-5.6,-8.4,1.4),u)),(0,0,.55 if water else 0),36)
 def s_radar(u,two=False):
     """점 하나가 꺼진다. 사고 모습은 그리지 않는다"""
     s,M=start(0.);g=C.mat("초록",(.05,1.,.35),emit=2.2,var=0.);d=C.mat("화면",(.002,.012,.008),.12,coat=1.,var=0.);C.prism("판",[(2.2*math.cos(t),2.2*math.sin(t)) for t in np.linspace(0,2*PI,96)[:-1]],-.05,0,d);C.ring("테",[(2.42*math.cos(t),2.42*math.sin(t)) for t in np.linspace(0,2*PI,96)[:-1]],[(2.2*math.cos(t),2.2*math.sin(t)) for t in np.linspace(0,2*PI,96)[:-1]],-.2,.12,M["alud"],None,.03)
@@ -79,9 +79,9 @@ def s_test(u,again=False):
     """회사 시험장: 횟수가 만을 넘어 만 육천까지"""
     s,M=start(.25);o,_=E.hull(M,-3.4,3.4,SQ,thick=.012);alu(o,.05);caps(M,3.4);cradle(M);hall(M)
     for x in(-1,1): C.tube("호스",[(x*3.7,-.2,-.2),(x*4.4,-.5,-.7),(x*4.7,-1.,-1.7),(x*4.5,-1.8,-2.22),(x*3.6,-6.,-2.22)],.08,M["rub"],4)
-    for q in [q for q in bpy.data.objects if q.name.startswith('등')]: q.location.z+=1.5
+    for q in [q for q in bpy.data.objects if q.name.startswith('등')]: q.location.z+=40 if again else 1.5
     if 1: n=16000 if again else int(16000*u**1.0);digits(f"{n:,}",(0,-1.2,2.75),.95,(1.,.34,.04) if n>=10000 else (.45,.70,1.),1.6)
-    haze(.024);C.cam(*((tuple(mix((-6.6,-9.2,2.2),(-3.6,-9.8,1.0),u)),(0,-.2,.45),34) if not again else (tuple(mix((3.4,-9.0,.9),(1.0,-4.6,.55),u)),tuple(mix((0,-.2,.55),(0,-1.2,.36),u)),34)))
+    haze(.024);C.cam(*((tuple(mix((-6.6,-9.2,2.2),(-3.6,-9.8,1.0),u)),(0,-.2,.45),34) if not again else (tuple(mix((3.6,-9.6,.9),(-1.2,-8.0,.5),u)),(0,-.2,.85),34)))
 def s_fill(u):
     """물이 차오르며 몸통이 잠긴다"""
     s,M=start(.25);o,_=E.hull(M,-3.4,3.4,SQ,thick=.012);alu(o,.10);caps(M,3.4);cradle(M,col=(.14,.15,.16));hall(M,(-4,-5,7),3400);k=C.mat("수조",(.12,.15,.17),.45,metal=.5,var=.08);z=-2.25+4.4*float(sm(.02,.92,u))
@@ -111,10 +111,11 @@ def s_balloon(u):
         if nm=="공기":   # 조각이 사방으로
             for i in range(44):
                 a,b=rg.uniform(.1,.9),rg.random();c=sph(a,b);d=(c-np.array((0,0,z)))/rr;q=c+d*1.7*(1-math.exp(-5*b_))+np.array((0,0,-1.3*b_**2));Q=Matrix.Rotation(b_*rg.uniform(-14,14),3,V(rg.normal(0,1,3)));w_=rg.uniform(.10,.24);C.prism("조각",[tuple(w_*rg.uniform(.6,1.2)*np.array((math.cos(t),math.sin(t)))) for t in np.linspace(0,2*PI,8)[:-1]],-.006,.006,m,lambda x,y,e,q=q,Q=Q:tuple(np.array(Q@V((x,y,e+.6*(x*x+y*y))))+q))
-            r=.62+.45*(1-math.exp(-6*b_));C.surf("바람",lambda a,b:(math.sin(PI*a)*math.cos(2*PI*b)*r,math.sin(PI*a)*math.sin(2*PI*b)*r,z+math.cos(PI*a)*r),30,48,C.glow("바람",(1.,.50,.20),.5*(1-b_)**3,.045*max(0,1-b_*2)**2+.001),cv=True)
+            r=.62+.45*(1-math.exp(-6*b_))
+            if b_<.24: C.surf("바람",lambda a,b:(math.sin(PI*a)*math.cos(2*PI*b)*r,math.sin(PI*a)*math.sin(2*PI*b)*r,z+math.cos(PI*a)*r),30,48,C.glow("바람",(1.,.50,.20),.5*(1-b_)**3,.045*max(0,1-b_*4)**2+.001),cv=True)
         else:   # 쭉 찢어지고 물이 흘러내린다
             q=1-.55*float(sm(0,.9,b_));op=.10+.50*float(sm(0,.5,b_));C.surf("풍선물",lambda a,b:tuple(sph(a,op/2+(1-op)*b,q)+np.array((0,0,-.35*(1-q)))),40,64,m);n=2600;t=rg.random(n);P=np.c_[.62+.55*t*b_*1.5+rg.normal(0,.10,n),-.25+rg.normal(0,.22,n),z+.35-.4*t-1.5*(t*b_*1.4)**2+rg.normal(0,.05,n)];P[:,2]=np.maximum(P[:,2],-1.53);j=P[:,2]<-1.5;P[j,:2]+=rg.normal(0,.5*b_,(int(j.sum()),2));c=B.cloud("물알",C.mat("물알",(.20,.55,.80),.08,trans=.6,emit=.12,var=0.));B.setc(c,P,rg.uniform(.02,.055,n))
-    w=bpy.data.worlds.new("w");s.world=w;w.use_nodes=True;b=w.node_tree.nodes["Background"];b.inputs[0].default_value=(.02,.035,.06,1);b.inputs[1].default_value=.8;C.light("AREA",(-3,-3,4),420,(1.,.82,.62),1.2);C.light("AREA",(3.5,2,3),420,(.35,.6,1.),1.5);C.cam(tuple(mix((-.5,-6.0,.8),(.35,-5.3,.4),u)),(.1,0,.12),42)
+    w=bpy.data.worlds.new("w");s.world=w;w.use_nodes=True;b=w.node_tree.nodes["Background"];b.inputs[0].default_value=(.02,.035,.06,1);b.inputs[1].default_value=.8;C.light("AREA",(-3,-3,4),420,(1.,.82,.62),1.2);C.light("AREA",(3.5,2,3),420,(.35,.6,1.),1.5);C.cam(tuple(mix((-.5,-5.3,.8),(.35,-4.7,.4),u)),(.08,0,.14),42)
 def field(w,seeds,L=1.25):
     """판을 양쪽에서 당길 때 힘이 흐르는 길: 이해를 돕는 그림(직접 계산한 값이 아님). 설명란에 밝힌다"""
     W,Hh,r=w;out=[]
@@ -164,10 +165,12 @@ def s_row(u):
     haze(.012);C.cam(tuple(mix((-7.5,-8.5,4.2),(-5.5,-9.0,6.4),u)),(0,4.6,-1.2),32)
 def s_bars(u):
     """견딘 횟수 비교(FAA 자료): 시험 비행기 16,000 / 진짜 비행기 1,290 과 900"""
-    s,M=start(.2);hall(M,(-4,-6,6),1900);k=1-(1-min(1,u/.55))**2.5
-    for x,n,col,nm in((-1.35,16000,(.03,.32,1.),"시험 비행기"),(.25,1290,(1.,.16,.02),"진짜 비행기"),(1.55,900,(1.,.16,.02),"진짜 비행기")):
-        h=max(.02,4.6*n/16000*k);C.prism("막대",C.rrect(1.0,1.0,.08),-2.3,-2.3+h,C.mat("막대",col,.25,coat=.6,emit=.35,var=0.),lambda a,b,d,x=x:(x+a,b,d),.02);digits(f"{int(n*k):,}",(x,-.55,-2.3+h+.50),.40 if n>9999 else .42,(1.,1.,1.),1.2);digits(nm,(x,-.55,-2.3+h+1.0),.215,col if n>9999 else (1.,.30,.10),1.2)
-    haze(.02);C.cam(tuple(mix((-1.6,-9.6,1.3),(.7,-8.8,.6),u)),(.05,0,.05),36)
+    s,M=start(.2);hall(M,(-4,-6,6),1900)
+    for q in [q for q in bpy.data.objects if q.name.startswith('등')]: q.location.z+=40
+    k=1-(1-min(1,u/.55))**2.5
+    for x,n,col,nm in((-1.35,16000,(.03,.32,1.),"시험 비행기"),(.25,1290,(1.,.16,.02),"진짜 비행기 두 대"),(1.55,900,(1.,.16,.02),"")):
+        h=max(.02,3.9*n/16000*k);C.prism("막대",C.rrect(1.0,1.0,.08),-2.3,-2.3+h,C.mat("막대",col,.25,coat=.6,emit=.35,var=0.),lambda a,b,d,x=x:(x+a,b,d),.02);digits(f"{int(n*k):,}",(x,-.55,-2.3+h+.50),.40 if n>9999 else .42,(1.,1.,1.),1.2);digits(nm,(x+(.65 if n==1290 else 0),-.55,-2.3+h+1.02),.33,col if n>9999 else (1.,.30,.10),1.2)
+    haze(.02);C.cam(tuple(mix((-1.6,-9.6,1.3),(.7,-9.4,.6),u)),(.10,0,.62),36)
 def s_cabin(u,out=False):
     """창가 자리: 둥근 창틀을 따라 빛이 한 바퀴 돈다 / out: 노을을 보며 물러난다"""
     s,M=start(.25);w=C.mat("객실벽",(.60,.58,.55),.5,var=.03,bump=.05,bscale=70);o=C.prism("벽",[(-2.6,-1.6),(2.6,-1.6),(2.6,2.2),(-2.6,2.2)],-1.60,-1.50,w,lambda a,b,d:(a,d,b));X=(-1.12,-.56,0,.56,1.12)

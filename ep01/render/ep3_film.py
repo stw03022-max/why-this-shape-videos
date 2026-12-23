@@ -46,7 +46,7 @@ def main():
         if n=="둘":   # 위는 고친 비행기, 아래는 시험 비행기
             I=Image.new("RGB",(W,Hh),(4,6,9))
             for k,(z,v) in enumerate((("고침",.80+.15*u),("시험장",1.))):
-                (Z.SH[z][0](v) if k==0 else Z.s_test(.35+.3*u,True));q=bpy_cam(Z);q.lens*=1. if k else 1.05;h=(Hh-6)//2;C.render(tmp,(W,h//2*2),a.spp);I.paste(Image.open(tmp).convert("RGB"),(0,k*(Hh//2+3)))
+                (Z.SH[z][0](v) if k==0 else Z.s_test(.02+.12*u,True));q=bpy_cam(Z);q.lens*=1. if k else 1.05;h=(Hh-6)//2;C.render(tmp,(W,h//2*2),a.spp);I.paste(Image.open(tmp).convert("RGB"),(0,k*(Hh//2+3)))
             I.save(p);os.remove(tmp)
         else: Z.SH[n][0](u);C.render(tmp,(W,Hh),a.spp);os.replace(tmp,p)
         print(f,n,round(u,3),round(time.time()-t,1),"초",flush=True)
