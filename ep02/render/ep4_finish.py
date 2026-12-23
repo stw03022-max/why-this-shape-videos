@@ -62,10 +62,10 @@ def sound(vd,out):
         while c<b: puff(c,g*rg.uniform(.5,1),160,1100,38,.12,rg.uniform(-.6,.6));c+=1/r*rg.uniform(.7,1.4)
     cut=[c/FPS for c in E.CUT[:-1]];S={p[1]:(cut[i],(cut+[DUR])[i+1]) for i,p in enumerate(E.PL)}
     for i,c in enumerate(cut):
-        if i and E.PL[i][1] not in("갇힘","넘침","번갈아","빈하늘"): swell(c-.22,c+.03,250,1500,.09);boom(c,.36)
+        if i and E.PL[i][1] not in("떠오름","갇힘","넘침","번갈아","빈하늘"): swell(c-.22,c+.03,250,1500,.09);boom(c,.36)
     a,b=S["구멍"];wind(a,b,180,900,.16);swell(a,A(0,2.84),120,700,.16);boom(A(0,2.42),.5);bell(A(0,3.2),.06,392)
     a,b=S["메움"];flap(a,b,.22,16);boom(A(1,.70),.5);a,b=S["난리"];wind(a,b,160,1100,.30,2.1);flap(a,b,.16);creak(a+.3,.05);creak(a+1.,.05,170)
-    a,b=S["떠오름"];wind(a,b,120,600,.14);[bell(a+.5+k*.9,.028,f,1.2) for k,f in enumerate((294,349,440,392))];creak(a+1.2,.03);creak(a+2.7,.03,120)
+    a,b=S["떠오름"];wind(a-.75,a+1.1,140,900,.30);wind(a-.5,b,120,600,.14);[bell(a+.5+k*.9,.028,f,1.2) for k,f in enumerate((294,349,440,392))];creak(a+1.2,.03);creak(a+2.7,.03,120)
     a,b=S["끊음"];c=A(2,4.58);creak(a+.05,.10,210,.5);puff(c,.6,500,3200,45,.2);boom(c,.7,60,.5);swell(c+.05,b,200,1300,.28,.8)
     a,b=S["펴짐"];flap(a,A(3,.8),.30,18);c=A(3,.78);puff(c,.7,90,900,7);boom(c,.85,48,1.);wind(c+.3,b,160,1100,.32,2.2);[creak(c+.6+k*.7,.06,130+20*k) for k in range(2)]
     a,b=S["내려다봄"];wind(a,b,150,1300,.36,1.9);creak(a+.3,.08);creak(a+.9,.08,175)
