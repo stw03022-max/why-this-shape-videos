@@ -116,13 +116,13 @@ def cocking(P,M,R=3.9,rim=0.,wob=.12,t=0.,car=True):
 def s_flip(u):
     """둥근 낙하산이 훌렁 뒤집혀 거꾸로 된 우산이 된다"""
     s,P=start(.25);t=sec(u,3.4);sky((6,8,2.4),8.,8.,low=(.34,.18,.14));x=np.clip((u-.42)/.30,0,1);k=float(1-math.exp(-5.5*x)*math.cos(9*x)) if x>0 else -.05*float(sm(.30,.42,u));sw=swing(t,.42*(1-float(sm(.3,.5,u))),2.1)
-    M=pose(sw,.38*float(sm(.35,.7,u)) if 0 else 0,(0,0,0));c=min(max(k,0.),1.25);P["old"]=P["old"] if c<.5 else P["cone"];canopy(P,M,"old",inv=c,wob=.35+.9*math.sin(PI*min(1,x))**2,t=t,L=1.95,n=20,vent=0.);C.cam(tuple(mix((-4.,-15.,-3.),(-3.,-14.,3.6),float(sm(.3,.8,u)))),tuple(mix((0,0,-1.3),(0,0,-.3),u)),30)
+    M=pose(sw,.38*float(sm(.35,.7,u)) if 0 else 0,(0,0,0));c=min(max(k,0.),1.25);P["old"]=P["old"] if c<.5 else P["cone"];canopy(P,M,"old",inv=c,wob=.35+.9*math.sin(PI*min(1,x))**2,t=t,L=1.95,n=20,vent=0.);basket(P,M,-1.95*3.5,1.25,man=False);C.cam(tuple(mix((-4.6,-17.2,-4.),(-3.6,-17.,2.8),float(sm(.3,.8,u)))),tuple(mix((0,0,-2.6),(0,0,-2.2),u)),31)
 def s_cone(u):
     """1837년: 기구 아래 매달린 거꾸로 된 우산"""
     s,P=start(.25);t=sec(u,3.);sky((-8,7,1.8),7.5,9.,low=(.50,.22,.12));M=Matrix.Translation((0,0,13.2));balloon(P,M,5.2);T=Matrix.Translation((.15*math.sin(t),0,0))@Matrix.Rotation(.035*math.sin(t*1.7),4,"Y");cocking(P,T,t=t);cords("줄",[[(0,0,3.2),(3.9*1.0*math.cos(a),3.9*math.sin(a),2.05)] for a in np.arange(10)*PI/5],.02,P["cord"],T);C.cam(tuple(mix((-6.,-15.,3.6),(-2.5,-13.,-3.2),u)),tuple(mix((0,0,2.6),(0,0,-.2),u)),31)
 def s_break(u):
     """테가 휘어 찌그러지는 데까지만. 사람은 그리지 않는다"""
-    s,P=start(.15);t=sec(u,2.4);sky((-8,7,1.6),6.,9.5,low=(.30,.14,.11),top=(.008,.02,.06));k=float(sm(.12,1.,u));M=pose(.10*math.sin(t*7)*k,.12*k,(0,0,0),pv=.1,R=3.9);cocking(P,M,rim=.95*k,wob=.12+.75*k,t=t*1.7,car=False);j=.10*k;C.cam((-5.2+2.2*u+j*math.sin(t*41),-11.5+1.6*u,5.4-1.2*u+j*math.sin(t*37)),(0,0,.4),31,roll=.14*u)
+    s,P=start(.15);t=sec(u,2.4);sky((-8,7,1.6),6.,9.5,low=(.30,.14,.11),top=(.008,.02,.06));k=float(sm(.12,1.,u));M=pose(.10*math.sin(t*7)*k,.12*k,(0,0,0),pv=.1,R=3.9);cocking(P,M,rim=.95*k,wob=.12+.75*k,t=t*1.7);j=.10*k;C.cam((-5.2+2.2*u+j*math.sin(t*41),-11.5+1.6*u,5.4-1.2*u+j*math.sin(t*37)),(0,0,.4),31,roll=.14*u)
 def s_empty(u):
     """빈 하늘에 천 조각 하나"""
     s,P=start(.0);t=sec(u,2.6);sky((-8,9,1.2),4.,11.,low=(.26,.12,.09),top=(.006,.016,.05),cs=1.3,cloud=.5);X=np.linspace(-1,1,26);x,y=np.meshgrid(X,X,indexing="ij");z=.28*np.sin(2.2*x+t*2.4)+.18*np.sin(3.1*y-t*3)+.10*np.sin(4*x+3*y+t*4);Q=1.35*np.stack((x*(1.+.25*np.sin(3*y)+.05*np.sin(19*y)*(np.abs(x)>.9)),y*.8*(1+.06*np.sin(17*x)),z),-1).reshape(-1,3);i=np.arange(25)[:,None];k=np.arange(25)[None];F=np.stack((i*26+k,i*26+k+1,(i+1)*26+k+1,(i+1)*26+k),-1).reshape(-1,4);mesh("조각",Q,F,P["cone"][0],M=Matrix.Translation((-.9+1.5*u,0,1.9-2.6*u))@Matrix.Rotation(.9+t*.5,4,"X")@Matrix.Rotation(t*.6,4,"Y"));C.cam((0,-10,-.8),(0,0,.6+.3*u),32)
@@ -165,7 +165,7 @@ def s_slots(u):
     for i,(g,h) in enumerate(OG):
         x=np.clip((u-.46-i*.085)/.07,0,1);o=float(1-math.exp(-4*x)*math.cos(6*x)) if x>0 else 0.
         if o>.02: G.append((g,h*o));Q.append((g,x))
-    canopy(P,M,"new",vent=.07,gaps=G,wob=.18,t=t);jet(P,M,.07,.8,t,n=350,h=2.6)
+    canopy(P,M,"new",vent=.07,gaps=G,wob=.18,t=t);jumper(P,M,-1.95*3.5);jet(P,M,.07,.8,t,n=350,h=2.6)
     for g,x in Q: jet(P,M,0,float(x),t+g,ring=g,n=700,h=2.0,seed=int(g*100))
     C.cam(tuple(mix((-4.2,-12.5,9.2),(-2.6,-9.6,6.6),u)),(0,0,.95),31)
 def s_pair(u,ring=False):
