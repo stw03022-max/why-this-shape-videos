@@ -37,7 +37,7 @@ def shape(s,f,R,hr,n,full,inv,billow,wob,t,rim=0.):
     if wob: q=s**1.6;r=r+wob*R*q*(.05*np.sin(5*f+9*t+4*s)+.035*np.sin(11*f-13*t)+.03*np.sin(3*f-6*t));z=z+wob*R*q*(.05*np.sin(4*f-8*t)+.04*np.sin(9*f+11*t+5*s))
     if rim: q=s**2;r=r*(1-rim*q*(.34*np.cos(2*f+.6)+.10*np.cos(5*f)));z=z+R*rim*q*(.36*np.cos(2*f+.6)+.12*np.cos(3*f+1))
     return np.stack((r*np.cos(f),r*np.sin(f),z),-1)
-def canopy(P,M,mats="old",R=3.5,hr=.80,n=24,vent=0.,gaps=(),full=1.,inv=0.,billow=.055,wob=0.,t=0.,L=1.95,clip=None,lines=True,seam=True,rim=0.,load=None,lr=.012,nl=None,cross=True):
+def canopy(P,M,mats="old",R=3.5,hr=.80,n=24,vent=0.,gaps=(),full=1.,inv=0.,billow=.055,wob=0.,t=0.,L=1.95,clip=None,lines=True,seam=True,rim=0.,load=None,lr=.012,nl=None,cross=True,slack=0.,check=False):
     """낙하산 하나. gaps=[(가운데,반너비)...] 고리 틈, clip=(a,b) 남길 둘레. 줄이 모이는 자리를 돌려준다"""
     c=P[mats];m=6;a0,a1=clip or(0,2*PI);nf=int(round(n*m*(a1-a0)/(2*PI)));f=np.linspace(a0,a1,nf+1);E=[max(vent,0)];K=dict(R=R,hr=hr,n=n,full=full,inv=inv,billow=billow,wob=wob,t=t,rim=rim)
     G=[(max(vent,0),None)];cut=sorted((g-h,g+h) for g,h in gaps if h>1e-3 and g+h>vent);S=[];b=max(vent,0)
@@ -47,7 +47,7 @@ def canopy(P,M,mats="old",R=3.5,hr=.80,n=24,vent=0.,gaps=(),full=1.,inv=0.,billo
         if y-x<1e-3: continue
         ns=max(4,int((y-x)*46));s=np.linspace(x,y,ns);SS,FF=np.meshgrid(s,f,indexing="ij");Q=shape(SS,FF,**K)
         if gaps: Q=Q+np.stack((np.cos(FF),np.sin(FF),0*FF),-1)*(R*.022*np.sin(PI*(SS-x)/(y-x))[...,None])
-        i=np.arange(ns-1)[:,None];k=np.arange(nf)[None];w=nf+1;F=np.stack((i*w+k,i*w+k+1,(i+1)*w+k+1,(i+1)*w+k),-1).reshape(-1,4);ix=((np.broadcast_to(k,(ns-1,nf))//m)+(j if gaps else 0))%2;mesh("천",Q.reshape(-1,3),F,c,ix.ravel(),M=M)
+        i=np.arange(ns-1)[:,None];k=np.arange(nf)[None];w=nf+1;F=np.stack((i*w+k,i*w+k+1,(i+1)*w+k+1,(i+1)*w+k),-1).reshape(-1,4);ix=((np.broadcast_to(k,(ns-1,nf))//m)+(j if check else 0))%2;mesh("천",Q.reshape(-1,3),F,c,ix.ravel(),M=M)
         for q in(x,y):
             if q>.01: cords("테두리",[shape(np.full(nf+1,q),f,**K)],.010*R/3.5,P["seam"] if mats!="new" else P["wcord"],M)
     fi=np.arange(n)*2*PI/n;fi=fi[(fi>=a0-1e-6)&(fi<=a1+1e-6)];mt=P["seam"] if mats!="new" else P["wcord"]
@@ -56,7 +56,7 @@ def canopy(P,M,mats="old",R=3.5,hr=.80,n=24,vent=0.,gaps=(),full=1.,inv=0.,billo
     z=-L*R;end=np.array((0,0,z))
     if lines:
         e=shape(np.ones(len(fi)),fi,**K);O=[]
-        for p in e: u=np.linspace(0,1,10)[:,None];q=p*(1-u)+end*u;sl=(1-full)*R*.05;q[:,0]+=sl*np.sin(u[:,0]*PI*3+p[0]*9);O.append(q)
+        for p in e: u=np.linspace(0,1,10)[:,None];q=p*(1-u)+end*u;h=np.hypot(p[0],p[1])+1e-6;b=slack*R*np.sin(u[:,0]*PI)*(.7+.3*math.sin(p[0]*40+p[1]*23));q[:,0]+=b*p[0]/h;q[:,1]+=b*p[1]/h;O.append(q)   # 무게가 걸리면 곧고, 자유낙하 때만 살짝 바깥으로 불룩(꼬이지 않는다)
         cords("줄",O,lr,P["cord"] if mats!="new" else P["wcord"],M,1)
     return M@V(end)
 def basket(P,M,z,s=1.,man=True,wave=0.):

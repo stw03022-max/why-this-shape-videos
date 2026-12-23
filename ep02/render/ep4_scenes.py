@@ -50,7 +50,7 @@ def s_rise(u):
     haze(.0045,(.30,.15,.085));C.cam((mix(-1.6,-.6,u).item(),-3.2,1.55),(0,17,mix(8.4,13.2,u).item()),27)
 def s_cut(u):
     """줄이 끊어진다: 기구는 위로 튀고 바구니는 떨어진다"""
-    s,P=start(.2);t=sec(u,2.);sky((6,8,2.),7.,6.);k=max(0.,u-.34)/.66;f=9.5*k**1.9;M=Matrix.Translation((0,0,10.4+3.2*k**1.3));balloon(P,M,4.4);T=Matrix.Translation((0,0,-2.45-f))@Matrix.Rotation(.10*math.sin(k*5),4,"Y");canopy(P,T,"old",full=0.,L=1.35,t=t*2,wob=.25*k);basket(P,T,-1.35*3.5,1.15,wave=1.);b=float(10.4-8.6)
+    s,P=start(.2);t=sec(u,2.);sky((6,8,2.),7.,6.);k=max(0.,u-.34)/.66;f=9.5*k**1.9;M=Matrix.Translation((0,0,10.4+3.2*k**1.3));balloon(P,M,4.4);T=Matrix.Translation((0,0,-2.45-f))@Matrix.Rotation(.10*math.sin(k*5),4,"Y");canopy(P,T,"old",full=0.,L=1.35,t=t*2,wob=.25*k,slack=.035*float(sm(0,.5,k)));basket(P,T,-1.35*3.5,1.15,wave=1.);b=float(10.4-8.6)
     if u<.34: cords("줄",[[(0,0,b),(.01*math.sin(u*90),0,1.3),(0,0,.5)]],.045,P["cord"])
     else:
         w=np.linspace(0,1,14);cords("줄",[np.c_[.30*w*np.sin(w*7+k*18),.2*w*np.cos(w*6+k*15),b+3.2*k**1.3-.62*w],np.c_[.28*w*np.sin(w*6-k*16),.2*w*np.sin(w*5+k*12),.45-f+.65*w]],.045,P["cord"])
@@ -58,7 +58,7 @@ def s_cut(u):
     C.cam((-2.3-.5*u,-5.6,-13.2-1.1*u-4.5*k**2),(0,0,float(mix(-4.4,-7.6,k))),24,roll=.10-.22*k);C.light("AREA",(-6,-8,-12),900,(1.,.72,.5),3.,(0,0,-7))
 def s_open(u):
     """확 펴지고, 곧 그네처럼 흔들린다"""
-    s,P=start(.2);t=sec(u,3.8);sky((6,8,2.4),8.,4.);full=float(sm(.0,.26,u));g=float(sm(.24,.62,u));M=pose(swing(max(0,t-1.0),math.radians(50)*g,2.2),.20*g*math.sin(t*2),(0,0,1.8*(1-full)));canopy(P,M,"old",full=min(1.,full*1.02),wob=.7*(1-abs(2*full-1))+.35,t=t);basket(P,M,-1.95*3.5,1.25,wave=math.sin(t*9));q=float(sm(.2,.6,u));C.cam(tuple(mix((-3.,-12.5,-7.5),(-3.0,-23.5,-5.),q)),tuple(mix((0,0,-1.2),(0,0,-1.8),q)),30,roll=.08*math.sin(t*2.8)*g)
+    s,P=start(.2);t=sec(u,3.8);sky((6,8,2.4),8.,4.);full=float(sm(.0,.26,u));g=float(sm(.24,.62,u));M=pose(swing(max(0,t-1.0),math.radians(50)*g,2.2),.20*g*math.sin(t*2),(0,0,1.8*(1-full)));canopy(P,M,"old",full=min(1.,full*1.02),wob=.7*(1-abs(2*full-1))+.35,t=t,slack=.035*(1-full)**2);basket(P,M,-1.95*3.5,1.25,wave=math.sin(t*9));q=float(sm(.2,.6,u));C.cam(tuple(mix((-3.,-12.5,-7.5),(-3.0,-23.5,-5.),q)),tuple(mix((0,0,-1.2),(0,0,-1.8),q)),30,roll=.08*math.sin(t*2.8)*g)
 def s_down(u):
     """바구니에서 내려다본 공원이 기운다"""
     s,P=start(.35);t=sec(u,1.7);sky((5,-7,5),5.,4.,low=(.35,.22,.16));g=C.mat("들",(.040,.075,.018),.95,var=.25,bump=.3);r=C.mat("길",(.34,.26,.16),.9,var=.1);T=(C.mat("줄기",(.03,.02,.01),.9),C.mat("잎",(.020,.045,.010),.9,var=0.));z=-120;mesh("땅",[(-900,-900,z),(900,-900,z),(900,900,z),(-900,900,z)],[(0,1,2,3)],g)
@@ -143,7 +143,7 @@ def jet(P,M,v,k,t,R=3.5,n=1500,ring=None,h=5.5,seed=3):
 def s_pop(u):
     """꼭대기가 팽팽해지다가 뻥 뚫리고 공기가 솟는다"""
     s,P=start(.2);t=sec(u,3.4);sky((5,8,2.6),7.5,4.,top=(.008,.024,.08));b=.56;k=np.clip((u-b)/.10,0,1);v=.17*float(1-math.exp(-4*k)*math.cos(6*k)) if u>b else 0.;pre=float(sm(.10,b,u))*(u<=b);M=pose(.10*math.sin(t*2.6)*(1-k),0,(0,0,0));canopy(P,M,"old",vent=v,wob=.25+.5*pre*(1-k),t=t*1.4,cross=False)
-    if u<=b: g=C.glow("눌린공기",(.10,.50,1.),.8*pre,.07*pre+.001,rim=False);C.surf("눌림",lambda a,c:tuple(M@V(tuple(shape(np.array([.30*a]),np.array([2*PI*c]),3.5,.8,24,1.,0.,.0,0.,0.)[0]*np.array((1,1,1+.030*pre)))))[:3],8,40,g,cv=True)
+    if u<=b: g=C.glow("눌린공기",(.10,.50,1.),.5*pre,.025*pre+.001,rim=False);C.surf("눌림",lambda a,c:tuple(M@V(tuple(shape(np.array([.30*a]),np.array([2*PI*c]),3.5,.8,24,1.,0.,.0,0.,0.)[0]*np.array((1,1,1+.030*pre)))))[:3],8,40,g,cv=True)
     else: jet(P,M,.17,min(1.,(u-b)*12),(u-b)*2.8 if (u-b)<.35 else (u-b)*2.8,n=2600);C.light("POINT",(0,0,3.4),240*float(math.exp(-(u-b)*9))+30,(.45,.75,1.),.3)
     q=float(sm(.05,b,u));w=float(sm(b,1,u));C.cam(tuple(np.array(mix((-7.,-11.,9.),(-2.6,-5.4,8.2),q))*(1-w)+np.array((-4.6,-9.6,9.6))*w),tuple(mix((0,0,.8),(0,0,2.4),q)*(1-w)+np.array((0,0,2.6))*w),32,roll=.02*math.sin(t*30)*pre)
 def gauge(cx,cz,r,deg,col,y=-.9,lim=45,num=None,size=1.):
@@ -180,7 +180,7 @@ def s_apollo(u):
     for q in(-2.0,-1.25): C.surf("창",lambda a,b,q=q:tuple(T@V(((1.26+.02+.10*math.sin(2*PI*b)*a*-.56)*math.cos(q+.12*a*math.cos(2*PI*b)),(1.26+.02+.10*math.sin(2*PI*b)*a*-.56)*math.sin(q+.12*a*math.cos(2*PI*b)),.48+.17*a*math.sin(2*PI*b)))),6,24,w,cv=True)
     top=T@V((0,0,2.0));con=top+V((0,0,3.2));cords("멜빵",[[tuple(top),tuple(con)]],.05,P["wcord"])
     for i,(dx,dy) in enumerate(((-.46,.05),(.46,-.02),(.02,.42))):
-        ax=V((dx,dy,1.)).normalized();rot=V((0,0,1)).rotation_difference(ax).to_matrix().to_4x4();M=Matrix.Translation(con)@rot@Matrix.Rotation(.03*math.sin(t*1.5+i*2),4,"Y")@Matrix.Rotation(i*.9,4,"Z")@Matrix.Translation((0,0,2.35*R));canopy(P,M,"new",R=R,vent=.06,gaps=((.16,.012),(.28,.012),(.40,.012),(.52,.012),(.66,.012),(.82,.012)),L=2.35,n=28,wob=.10,t=t+i,lr=.014)
+        ax=V((dx,dy,1.)).normalized();rot=V((0,0,1)).rotation_difference(ax).to_matrix().to_4x4();M=Matrix.Translation(con)@rot@Matrix.Rotation(.03*math.sin(t*1.5+i*2),4,"Y")@Matrix.Rotation(i*.9,4,"Z")@Matrix.Translation((0,0,2.35*R));canopy(P,M,"new",R=R,vent=.06,gaps=((.16,.012),(.28,.012),(.40,.012),(.52,.012),(.66,.012),(.82,.012)),L=2.35,n=28,wob=.10,t=t+i,lr=.014,check=True)
     sea(P,0.);haze(.0035,(.26,.14,.09));C.cam(tuple(mix((-7.,-31.,5.5),(-3.,-29.,2.6),u)),(0,0,float(mix(z+6.6,z+6.9,u))),31)
 def s_sunset(u):
     """노을 속으로 흔들림 없이 똑바로 내려온다"""
