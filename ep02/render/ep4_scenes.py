@@ -170,7 +170,7 @@ def s_slots(u):
     C.cam(tuple(mix((-4.2,-12.5,9.2),(-2.6,-9.6,6.6),u)),(0,0,.95),31)
 def s_pair(u,ring=False):
     """흔들림 비교: 천 하나짜리 30도 / 틈을 낸 것 3도"""
-    s,P=start(.2);t=sec(u,3.);sky((6,8,3.),7.,12.,top=(.01,.04,.13),low=(.24,.16,.16));d=3 if ring else 32;M=pose(swing(t,math.radians(d),2.4),0,(0,0,0),pv=.35);canopy(P,M,"new",vent=.07,gaps=OG if ring else (),wob=.08 if ring else .25,t=t);jumper(P,M,-1.95*3.5);gauge(0,.35*3.5,7.2,d,(.08,1.,.35) if ring else (1.,.22,.03));digits("3°" if ring else "30°",(6.3,-1.2,-1.2),2.6,(.02,.85,.22) if ring else (1.,.13,.01),.75);C.cam((0,-23.,-1.5),(.55,0,-2.45),50)
+    s,P=start(.2);t=sec(u,3.);sky((6,8,3.),7.,12.,top=(.01,.04,.13),low=(.24,.16,.16));d=3 if ring else 32;M=pose(swing(t,math.radians(d),2.4),0,(0,0,0),pv=.35);canopy(P,M,"new",vent=.07,gaps=OG if ring else (),wob=.08 if ring else .25,t=t);jumper(P,M,-1.95*3.5);gauge(0,.35*3.5,7.2,d,(.08,1.,.35) if ring else (1.,.22,.03));digits("3°" if ring else "30°",(4.85 if ring else 6.3,-1.2,-1.0 if ring else -1.2),2.5 if ring else 2.6,(.02,.85,.22) if ring else (1.,.13,.01),.75);C.cam((0,-23.,-1.5),(.55,0,-2.45),50)
 def sea(P,z,k=.02,col=(.006,.020,.035)):
     m=C.mat("바다",col,.16,var=0.);n=m.node_tree.nodes;l=m.node_tree.links;g=n.new("ShaderNodeNewGeometry");w=n.new("ShaderNodeTexNoise");w.inputs["Scale"].default_value=.32;w.inputs["Detail"].default_value=9;w.inputs["Roughness"].default_value=.62;l.new(g.outputs["Position"],w.inputs["Vector"]);b=n.new("ShaderNodeBump");b.inputs["Strength"].default_value=.9;b.inputs["Distance"].default_value=1.3;l.new(w.outputs[0],b.inputs["Height"]);l.new(b.outputs[0],n["Principled BSDF"].inputs["Normal"]);mesh("바다",[(-900,-120,z),(900,-120,z),(900,1500,z),(-900,1500,z)],[(0,1,2,3)],m)
 def s_apollo(u):
