@@ -37,18 +37,18 @@ def digits(txt,loc,size,col,e=6.,rot=(PI/2,0,0)):
     if f: c.font=bpy.data.fonts.load(f)
     o=bpy.data.objects.new("숫자",c);bpy.context.collection.objects.link(o);o.location=loc;o.rotation_euler=rot;c.materials.append(C.mat("숫자빛",col,emit=e,var=0.));return o
 # ---- 장면 ----
+W=[0.]   # 장면 안에서 흐른 시간 비율(카메라용)
 def s_window(u,rev=False):
     """0번: 둥근 창 -> 네모 창 / 15번(rev): 네모 창 -> 둥근 창"""
     s,M=start(.1);M['glass']=C.mat('유리',(.55,.26,.09),.08,coat=1.,emit=.55,var=0.);k=float(sm(.42,.62,u));k=1-k if rev else k;w=tuple(mix(RD,SQ,k));o,_=E.hull(M,-2.4,2.4,w,a=(-1.2,1.75),wins=[-1.12,0.,1.12],thick=.012);alu(o,.04);dusk();q=1-(1-u)**1.8
     if rev:
-        m=C.glow("붉은점",(1.,.03,.005),1.3*k,.85*k+.001,rim=False)
+        g=1-float(sm(.66,.76,W[0]));m=C.glow("붉은점",(1.,.03,.005),1.3*g*(1+.8*float(sm(.60,.68,W[0]))),.85*g+.001,rim=False);j=.026*(1+1.6*float(sm(.64,.76,W[0])))
         for sx in(-1,1):
-            for sy in(-1,1): p=B.hu(sx*.185,sy*.195+.0,.02);C.surf("붉은점",lambda a,b:tuple(p+.026*np.array((math.sin(PI*a)*math.cos(2*PI*b),math.sin(PI*a)*math.sin(2*PI*b),math.cos(PI*a)))),10,16,m,cv=True)
-        C.cam(tuple(mix((.9,-3.0,.75),(-.35,-2.75,.45),q)),(0,-1.48,.32),46)
+            for sy in(-1,1): p=B.hu(sx*.185,sy*.195+.0,.02);C.surf("붉은점",lambda a,b:tuple(p+j*np.array((math.sin(PI*a)*math.cos(2*PI*b),math.sin(PI*a)*math.sin(2*PI*b),math.cos(PI*a)))),10,16,m,cv=True)
+        w=W[0];C.cam(tuple(mix((1.0,-3.1,.80),(-.75,-2.45,.42),w)),(0,-1.48,.32),46)
     else: C.cam(tuple(mix((-.32,-2.35,.40),(-1.25,-3.35,.80),q)),tuple(mix((0,-1.5,.31),(.12,-1.45,.33),q)),42)
 def s_fly(u):
     s,M=start(.15);E.jet(M);dusk((-8,-7,4),7.,1.3,cs=1.5,top=(.008,.04,.15),low=(.11,.16,.27));C.cam(tuple(mix((-31,-9,-4.),(-24,-19,5.5),u)),tuple(mix((-6,-1,.2),(-3.8,-1.5,-.2),u)),40,roll=.42-.75*u)
-W=[0.]   # 장면 안에서 흐른 시간 비율(카메라용)
 def s_swell(u,water=False,near=False):
     """몸통이 비치며 속에 공기가 차고 부푼다(움직임은 크게 과장)"""
     s,M=start(.1);k=float(sm(.25,.8,u)) if not water else .5-.5*math.cos(u*2*PI*3);B.FOG=(.01,.03,.06);g=C.glow("껍질빛",(.12,.45,.9),.7,.10);F=lambda r:(lambda a,b:(-3.4+6.8*a,-(r*(1+.13*k*math.sin(PI*a)**.5))*math.cos(2*PI*b),(r*(1+.13*k*math.sin(PI*a)**.5))*math.sin(2*PI*b)));C.surf("비친껍질",F(R),40,96,g,cv=True)
@@ -113,7 +113,8 @@ def s_balloon(u):
             for i in range(44):
                 a,b=rg.uniform(.1,.9),rg.random();c=sph(a,b);d=(c-np.array((0,0,z)))/rr;q=c+d*1.7*(1-math.exp(-5*b_))+np.array((0,0,-1.3*b_**2));Q=Matrix.Rotation(b_*rg.uniform(-14,14),3,V(rg.normal(0,1,3)));w_=rg.uniform(.10,.24);C.prism("조각",[tuple(w_*rg.uniform(.6,1.2)*np.array((math.cos(t),math.sin(t)))) for t in np.linspace(0,2*PI,8)[:-1]],-.006,.006,m,lambda x,y,e,q=q,Q=Q:tuple(np.array(Q@V((x,y,e+.6*(x*x+y*y))))+q))
             r=.62+.45*(1-math.exp(-6*b_))
-            if b_<.24: C.surf("바람",lambda a,b:(math.sin(PI*a)*math.cos(2*PI*b)*r,math.sin(PI*a)*math.sin(2*PI*b)*r,z+math.cos(PI*a)*r),30,48,C.glow("바람",(1.,.50,.20),.5*max(0,1-b_/.24)**1.5,.045*max(0,1-b_/.24)**2+.0001),cv=True)
+            fd=max(0,1-b_/.24)**1.3;gm=C.glow("바람",(1.,.50,.20),.5,.05*fd);[setattr(q.inputs[4],"default_value",fd) for q in gm.node_tree.nodes if q.type=="MAP_RANGE"]
+            if b_<.24: C.surf("바람",lambda a,b:(math.sin(PI*a)*math.cos(2*PI*b)*r,math.sin(PI*a)*math.sin(2*PI*b)*r,z+math.cos(PI*a)*r),30,48,gm,cv=True)
         else:   # 쭉 찢어지고 물이 흘러내린다
             q=1-.55*float(sm(0,.9,b_));op=.10+.50*float(sm(0,.5,b_));C.surf("풍선물",lambda a,b:tuple(sph(a,op/2+(1-op)*b,q)+np.array((0,0,-.35*(1-q)))),40,64,m);n=2600;t=rg.random(n);P=np.c_[.62+.55*t*b_*1.5+rg.normal(0,.10,n),-.25+rg.normal(0,.22,n),z+.35-.4*t-1.5*(t*b_*1.4)**2+rg.normal(0,.05,n)];P[:,2]=np.maximum(P[:,2],-1.53);j=P[:,2]<-1.5;P[j,:2]+=rg.normal(0,.5*b_,(int(j.sum()),2));c=B.cloud("물알",C.mat("물알",(.20,.55,.80),.08,trans=.6,emit=.12,var=0.));B.setc(c,P,rg.uniform(.02,.055,n))
     w=bpy.data.worlds.new("w");s.world=w;w.use_nodes=True;b=w.node_tree.nodes["Background"];b.inputs[0].default_value=(.02,.035,.06,1);b.inputs[1].default_value=.8;C.light("AREA",(-3,-3,4),420,(1.,.82,.62),1.2);C.light("AREA",(3.5,2,3),420,(.35,.6,1.),1.5);C.cam(tuple(mix((-.5,-5.3,.8),(.35,-4.7,.4),u)),(.08,0,.14),42)
