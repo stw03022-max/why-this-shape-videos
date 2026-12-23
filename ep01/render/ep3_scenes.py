@@ -48,7 +48,8 @@ def s_window(u,rev=False):
     else: C.cam(tuple(mix((-.32,-2.35,.40),(-1.25,-3.35,.80),q)),tuple(mix((0,-1.5,.31),(.12,-1.45,.33),q)),42)
 def s_fly(u):
     s,M=start(.15);E.jet(M);dusk((-8,-7,4),7.,1.3,cs=1.5,top=(.008,.04,.15),low=(.11,.16,.27));C.cam(tuple(mix((-31,-9,-4.),(-24,-19,5.5),u)),tuple(mix((-6,-1,.2),(-3.8,-1.5,-.2),u)),40,roll=.42-.75*u)
-def s_swell(u,water=False):
+W=[0.]   # 장면 안에서 흐른 시간 비율(카메라용)
+def s_swell(u,water=False,near=False):
     """몸통이 비치며 속에 공기가 차고 부푼다(움직임은 크게 과장)"""
     s,M=start(.1);k=float(sm(.25,.8,u)) if not water else .5-.5*math.cos(u*2*PI*3);B.FOG=(.01,.03,.06);g=C.glow("껍질빛",(.12,.45,.9),.7,.10);F=lambda r:(lambda a,b:(-3.4+6.8*a,-(r*(1+.13*k*math.sin(PI*a)**.5))*math.cos(2*PI*b),(r*(1+.13*k*math.sin(PI*a)**.5))*math.sin(2*PI*b)));C.surf("비친껍질",F(R),40,96,g,cv=True)
     for x in np.arange(-3.06,3.2,.51): r=R*(1+.13*k*math.sin(PI*(x+3.4)/6.8)**.5)-.02;C.tube("뼈대",[(x,-r*math.cos(t),r*math.sin(t)) for t in np.linspace(0,2*PI,72)],.022,M["alud"],2)
@@ -60,7 +61,7 @@ def s_swell(u,water=False):
     if water:
         digits(f"{int(1230+1830*u):,}",(0,-.6,2.75),.85,(.40,.75,1.),1.6)
         for x in(-1,1): C.tube("호스",[(x*3.4,0,0),(x*4.3,-.3,-.3),(x*4.7,-.6,-1.4),(x*5.2,-1.,-3.)],.12,M["rub"],4)
-    dusk((-6,-5,4),2.2,4.,low=(.10,.20,.36),fill=.35);C.cam(tuple(mix((-7.8,-6.6,3.0),(-5.6,-8.4,1.4),u)),(0,0,.55 if water else 0),36)
+    dusk((-6,-5,4),2.2,4.,low=(.10,.20,.36),fill=.35);w=min(1.,W[0]/.72);q=w*w*(3-2*w);C.cam(*((tuple(mix((-3.3,-3.5,.35),(-5.6,-8.4,1.4),q)),tuple(mix((.6,-.3,.25),(0,0,0),q)),36) if near else (tuple(mix((-7.8,-6.6,3.0),(-5.6,-8.4,1.4),u)),(0,0,.55 if water else 0),36)))
 def s_radar(u,two=False):
     """점 하나가 꺼진다. 사고 모습은 그리지 않는다"""
     s,M=start(0.);g=C.mat("초록",(.05,1.,.35),emit=2.2,var=0.);d=C.mat("화면",(.002,.012,.008),.12,coat=1.,var=0.);C.prism("판",[(2.2*math.cos(t),2.2*math.sin(t)) for t in np.linspace(0,2*PI,96)[:-1]],-.05,0,d);C.ring("테",[(2.42*math.cos(t),2.42*math.sin(t)) for t in np.linspace(0,2*PI,96)[:-1]],[(2.2*math.cos(t),2.2*math.sin(t)) for t in np.linspace(0,2*PI,96)[:-1]],-.2,.12,M["alud"],None,.03)
@@ -183,7 +184,7 @@ def s_cabin(u,out=False):
         if u>.09: C.tube("도는빛",Q[:j+1] if j<n else Q+[Q[0]],.0055,g,3);q=Q[min(j,n-1)];C.surf("손끝",lambda a,b:(q[0]+.014*math.sin(PI*a)*math.cos(2*PI*b),q[1]+.014*math.sin(PI*a)*math.sin(2*PI*b),q[2]+.014*math.cos(PI*a)),12,18,g,cv=True);C.light("POINT",(q[0],q[1]+.06,q[2]),.45,(1.,.5,.15),.02)
         C.cam(tuple(mix((.46,-.10,.46),(.16,-.42,.36),u)),(0,-1.5,.31),42)
     else: C.cam(tuple(mix((.14,-.55,.35),(.72,.80,.52),u)),tuple(mix((0,-1.5,.31),(.0,-1.5,.30),u)),38)
-SH=dict(창=(s_window,.5),둥글게=(lambda u:s_window(u,True),.2),비행=(s_fly,.5),부풂=(s_swell,.75),넣고빼기=(lambda u:s_swell(u,True),.5),레이더=(s_radar,.4),레이더2=(lambda u:s_radar(u,True),.4),시험장2=(lambda u:s_test(u,True),.5),시험장=(s_test,.7),물채움=(s_fill,.55),고침=(s_repair,.8),풍선=(s_balloon,.55),흐름둥근=(s_flow,.5),흐름네모=(lambda u:s_flow(u,"네모"),.7),단단=(s_hard,.75),한대=(s_row,.8),횟수=(s_bars,.8),창가=(s_cabin,.6),노을=(lambda u:s_cabin(u,True),.6))
+SH=dict(창=(s_window,.5),둥글게=(lambda u:s_window(u,True),.2),비행=(s_fly,.5),부풂=(s_swell,.75),부풂1=(lambda u:s_swell(u,near=True),.75),넣고빼기=(lambda u:s_swell(u,True),.5),레이더=(s_radar,.4),레이더2=(lambda u:s_radar(u,True),.4),시험장2=(lambda u:s_test(u,True),.5),시험장=(s_test,.7),물채움=(s_fill,.55),고침=(s_repair,.8),풍선=(s_balloon,.55),흐름둥근=(s_flow,.5),흐름네모=(lambda u:s_flow(u,"네모"),.7),단단=(s_hard,.75),한대=(s_row,.8),횟수=(s_bars,.8),창가=(s_cabin,.6),노을=(lambda u:s_cabin(u,True),.6))
 def main():
     a=argparse.ArgumentParser();a.add_argument("out");a.add_argument("--shots",default=",".join(SH));a.add_argument("--u",type=float);a.add_argument("--size",default="360x640");a.add_argument("--spp",type=int,default=6);a=a.parse_args();os.makedirs(a.out,exist_ok=True)
     for n in a.shots.split(","):

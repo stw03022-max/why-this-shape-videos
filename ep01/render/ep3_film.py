@@ -11,7 +11,7 @@ A=lambda i,x:T0[i]+x
 # (시작 시각, 장면, [(시각,u)...]) 말의 낱말에 움직임을 맞춘다
 PL=[(0,"창",[(0,0),(A(0,2.35),.40),(A(0,3.75),.66),(A(1,0),1)]),
  (A(1,-.05),"비행",[(A(1,-.05),0),(A(1,3.25),1)]),
- (A(1,3.25),"부풂",[(A(1,3.25),0),(A(1,6.6),.30),(A(1,8.2),.78),(A(2,-.05),1)]),
+ (A(1,3.25),"부풂1",[(A(1,3.25),0),(A(1,6.6),.30),(A(1,8.2),.78),(A(2,-.05),1)]),
  (A(2,-.05),"레이더",[(A(2,-.05),0),(A(2,2.84),.55),(A(3,-.05),1)]),
  (A(3,-.05),"고침",[(A(3,-.05),0),(A(3,3.2),1)]),
  (A(3,3.2),"레이더2",[(A(3,3.2),0),(A(3,5.0),.55),(A(4,-.05),1)]),
@@ -40,7 +40,7 @@ def main():
         print(NF,"장",round(NF/FPS,2),"초");[print(i,p[1],CUT[i],CUT[i+1],round((CUT[i+1]-CUT[i])/FPS,2),"초") for i,p in enumerate(PL)];return
     import ep3_scenes as Z;from PIL import Image;C=Z.C;W,Hh=map(int,a.size.split("x"));os.makedirs(a.out,exist_ok=True);x,y=map(int,a.frames.split(":"))
     for f in range(x,min(y,NF),a.step):
-        p=f"{a.out}/{f:05d}.png";n,u,_=at(f)
+        p=f"{a.out}/{f:05d}.png";n,u,i=at(f);Z.W[0]=(f-CUT[i])/(CUT[i+1]-CUT[i])
         if os.path.exists(p) or n=="물속": continue          # 물속 장면은 burst_tank.py 로 따로 굽는다
         t=time.time();tmp=p[:-4]+"_t.png"
         if n=="둘":   # 위는 고친 비행기, 아래는 시험 비행기
