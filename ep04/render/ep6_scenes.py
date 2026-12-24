@@ -118,7 +118,7 @@ def tri(k):
 def s_lab():
     s,_=start(.35);m=mats6();testlab();h=rhead(m);h.matrix_basis=T(0,0,0);P,k=curl(0,0,14.,x1=14.);b=Beam(P,m["rail"],0,k);posts(m,[1.9+1.9*i for i in range(7)]);L=[];tw=C.mat("등",(1.,.88,.68),emit=20.,var=0.);of=C.mat("꺼진등",(.05,.05,.05),.4,var=0.);G_=[]
     for i,x in enumerate((9,6,3,0)):
-        for y in(-3.6,3.6): K.cords("등대",[[(x,y,0),(x,y,4.0)]],.05,m["dark"],res=1);a=box((x,y*.97,4.05),(.55,.30,.14),tw,bv=.02);c=box((x,y*.97,4.05),(.55,.30,.14),of,bv=.02);l=C.light("AREA",(x,y*.9,3.9),0,(1.,.84,.60),.8,(x*.8,0,.4));L.append((i,l));G_.append((i,a,c))
+        for y in(-3.6,3.6): K.cords("등대",[[(x,y,0),(x,y,2.25)]],.05,m["dark"],res=1);a=box((x,y*.97,2.30),(.42,.24,.12),tw,bv=.02);c=box((x,y*.97,2.30),(.42,.24,.12),of,bv=.02);l=C.light("AREA",(x,y*.9,3.9),0,(1.,.84,.60),.8,(x*.8,0,.4));L.append((i,l));G_.append((i,a,c))
     R=C.light("AREA",(-3.2,-2.6,2.6),0,(1.,.82,.58),1.2,(0,0,.6));C.light("AREA",(4,8,5),260,(.35,.6,1.),4.,(0,0,.5));haze(.012,(.030,.040,.060))
     def p(u,q):
         for i,l in L: l.data.energy=170*clamp((q-.25-i*.38)/.10)
@@ -209,7 +209,10 @@ def s_stop():
 def s_night(after=False):
     def f():
         s,_=start(.75);m=mats6();night((.050,.044,.060),(.020,.028,.055),(.005,.010,.026),1.1);road6(m);C.light("SUN",(0,0,50),1.1,(.50,.66,1.),.1,(-30,30,0))
-        for i in range(-3,8): x=i*11.;K.cords("가로등",[[(x,2.2,0),(x,2.2,6.6),(x,.4,7.1)]],.07,m["dark"]);ball((x,.4,7.0),.16,m["bulb"],seg=12);C.light("POINT",(x,.3,6.8),330,(1.,.70,.40),.3)
+        for i in range(-3,8):
+            x=i*11.;C.light("POINT",(x,.3,6.8),330,(1.,.70,.40),.3)
+            if i<1 and not after: continue   # 차가 지나칠 가로등은 글씨를 가려서 불빛만 남긴다
+            K.cords("가로등",[[(x,2.2,0),(x,2.2,6.6),(x,.4,7.1)]],.07,m["dark"]);ball((x,.4,7.0),.16,m["bulb"],seg=12)
         C.light("AREA",(1.5,-8,6),900,(.62,.74,1.),4.,(1.,0,.6));C.light("AREA",(-3.5,-5,2.6),190,(1.,.74,.46),1.4,(0,-.3,.6))
         col=(C.mat("밤차",(.16,.035,.030),.28,coat=.9),C.mat("밤지붕",(.15,.033,.028),.28,coat=.9));go,sp,put,e=extr(m,[1.9+1.9*i for i in range(16)],34.,test=False,col=col);headlamps(e,1.5)
         if after:
