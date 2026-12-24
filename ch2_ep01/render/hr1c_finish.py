@@ -86,8 +86,8 @@ def move(a,f):
         q=t-E.RING;k=1-.42*(np.sin(q*37)+np.sin(q*23.3+1)>1.05)*(q<E.CEIL-E.RING);a=(a*k).astype("u1")
     if n=="두문": q=DUR-t;k=1-.55*((q<.95) and (np.sin(q*41)+np.sin(q*17)>.7));a=(a*k).astype("u1")      # 마지막에 불이 나갈 듯 깜빡인다
     I=Image.fromarray(a);w,h=W/z,H/z;I=I.resize((1080,1920),Image.LANCZOS,box=((W-w)/2,(H-h)/2,(W+w)/2,(H+h)/2))
-    if t>=E.T0[12]:   # 작은 글씨 뒤를 살짝 어둡게
-        y=np.arange(1920);m=1-.55*np.clip(1-np.abs(y-365)/150,0,1)**.6*min(1,(t-E.T0[12])/.15);I=Image.fromarray((np.asarray(I)*m[:,None,None]).astype('u1'))
+    if t>=LN[-1][1]-.03:   # 작은 글씨 뒤를 살짝 어둡게
+        y=np.arange(1920);m=1-.42*np.cos(np.pi/2*np.clip(np.abs(y-365)/260,0,1))**2*min(1,(t-LN[-1][1]+.03)/.15);I=Image.fromarray((np.asarray(I)*m[:,None,None]).astype('u1'))
     if t<1.5:         # 눈꺼풀: 반쯤 뜬 눈이 열리고 한 번 깜빡인다
         k=np.interp(t,[0,.10,.42,.80,.88,.98,1.2],[.46,.50,1.02,1.05,.30,1.1,1.6]);yy,xx=np.mgrid[0:1920,0:1080].astype("f4");d=np.abs(yy-960)/960-(k-.16*((xx-540)/540)**2);m=np.clip(1-d/.10,0,1)[...,None];I=Image.fromarray((np.asarray(I)*m).astype("u1"))
     return np.asarray(I)
