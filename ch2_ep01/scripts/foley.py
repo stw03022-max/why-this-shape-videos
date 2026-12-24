@@ -67,6 +67,14 @@ def metal(rg,f=300.,d=.9,damp=1.):
 def clank(rg,d=.32):
     """젖은 신발이 쇠 발판을 디디는 소리: 음이 잡히지 않게 촘촘한 울림을 짧게 + 신발 바닥 툭 + 사다리 덜컹"""
     t=tt(d);F=np.exp(rg.uniform(np.log(380),np.log(6200),46));x=sum(rg.uniform(.3,1)*np.sin(2*np.pi*f*t+rg.uniform(0,6))*np.exp(-t*(26+f*.012)) for f in F);y=N(x)*np.minimum(1,t*2500);add(y,N(lp(rg.normal(0,1,len(t)),420)*np.exp(-t*42)),0,.9);add(y,N(bp(rg.normal(0,1,len(t)),900,5000)*np.exp(-t*70)),.055,.28);return N(y)
+def wood(rg,lo=152,hi=935,n=36,d0=22.6,d1=.013,nz=.99,kn=.46,lpf=3450):
+    """나무 문을 두드리는 소리. 음이 잡히지 않게 촘촘한 울림 + 낮은 쿵 + 손마디 똑(소리 맞히기 AI 가 '노크 .89'로 들은 값)"""
+    t=tt(.35);F=np.exp(rg.uniform(np.log(lo),np.log(hi),n));x=sum(rg.uniform(.3,1)*(f/lo)**-.35*np.sin(2*np.pi*f*t+rg.uniform(0,6))*np.exp(-t*(d0+f*d1)) for f in F);y=N(x)*np.minimum(1,t*3000);add(y,N(lp(rg.normal(0,1,len(t)),300)*np.exp(-t*45)),0,nz);k=tt(.02);add(y,N(bp(rg.normal(0,1,len(k)),900,5000))*np.exp(-k*300),0,kn);return N(lp(y,lpf,1))
+def buzz(rg,d=.32):
+    """형광등이 지직거린다: 120Hz 의 배음이 끊겼다 이어지고 작은 불꽃 튀는 소리가 섞인다"""
+    t=tt(d);x=sum(np.sin(2*np.pi*120*h*t+h*h)/h**.7 for h in range(1,24));g=(np.sin(2*np.pi*15*t)+np.sin(2*np.pi*9.7*t+1)+.5*rg.normal(0,1,len(t)).cumsum()/200>-.1).astype(float);g=np.convolve(g,np.ones(60)/60,"same");c=np.zeros(len(t))
+    for _ in range(16): k=tt(.004);add(c,hp(rg.normal(0,1,len(k)),2500)*np.exp(-k*1200),rg.uniform(0,d-.01),rg.uniform(.2,1))
+    return N(N(x)*g*.55+c*.6)*np.minimum(1,(d-t)/.03)
 def thud(rg,f=52.,d=.7,dirt=.35): t=tt(d);return N(np.sin(2*np.pi*np.cumsum(f*(1+1.6*np.exp(-t*30)))/SR)*np.exp(-t*4.6/d)+dirt*N(bp(rg.normal(0,1,len(t)),90,900))*np.exp(-t*26))
 def creak(rg,d=.8,f=95.,up=.6):
     """나무문·쇠가 버티는 끼이익: 붙었다 미끄러지기를 되풀이"""

@@ -320,5 +320,62 @@ def 끝():
     s=Sub()
     def go(u,t): g=T_[0]+t;s.go(g);eye(((.87,.05,1.48),(-1.15,5.0,1.72)),((.85,.36,1.48),(-1.15,5.05,1.73)),u,17.6,18.2,t=g,k=.8)
     return go
+# ---- 1편 둘러보기형(힌트를 하나씩 찾고, 마지막에 문을 고른다) ----
+@shot
+def 종이옴():
+    """시험지가 앞문 쪽에서 보는 사람 쪽으로 떠내려온다"""
+    s=Room();s.n1.hide_render=False
+    def go(u,t): g=T_[0]+t;s.push=1.4;s.go(g,W0,pt=2.6+t*1.5);eye(((1.42,2.75,1.62),(1.22,6.8,.98)),((1.32,3.15,1.50),(1.12,6.1,.90)),u,20.5,21,t=g,k=.8,r1=.02)
+    return go
+@shot
+def 천장물():
+    """천장 문을 올려다보고, 떨어지는 물방울 가까이로 다가간다"""
+    s=Room();w=wet()
+    def go(u,t):
+        g=T_[0]+t;s.go(g,W0);s.drips(g,W0,w);k=ease(t/.6);j=ease((t-.6)/3.4);eye(((1.15,2.70,1.50),(1.1,6.4,1.2)),((lerp(.22,.34,j),lerp(2.35,3.22,j),lerp(1.50,1.58,j)),(lerp(.50,.60,j),4.30,lerp(3.0,3.02,j))),0,21.5,22,t=g,e=k)
+    return go
+def note(s):
+    """앞문 밑으로 들어온 쪽지"""
+    def f():
+        box((0,0,0),(.42,.30,.002),M("쪽지",(.93,.86,.62),.85,emit=.16,var=.05),bv=0);ik=M("쪽지글",(.03,.03,.05),.8,var=0.)
+        for q,y in(("여긴 물 없어요",.045),("문 여세요",-.090)): [lab(q,.086,ik,(dx,y+dy,.0022),(0,0,0),pen=True,ex=0) for dx,dy in((0,0),(.0016,.0008),(-.0012,.0012))]
+    return grp(f)[0]
+@shot
+def 쪽지():
+    s=Room();e=note(s);[setattr(o,'hide_render',True) for i,p in enumerate(s.P) if i%3==0 for o in p[0].children_recursive];s.P=[p for i,p in enumerate(s.P) if i%3]
+    def go(u,t):
+        g=T_[0]+t;s.push=1.8;s.go(g,W0,pt=6.+t*1.2)
+        q=np.clip((t-.25)/1.9,0,1);q=1-(1-q)**2;x,y=lerp(DX-.04,1.44,q),lerp(Y+.24,5.92,q);d=.42*max(0,1-max(0,t-.25)/.75)**1.5;e.matrix_basis=T(x,y,float(s.h(x,y,g,W0))+.040-d)@Rz(lerp(-.75,.02,ease(q*1.05))+.03*math.sin(t*1.6))@Euler((.05*math.sin(t*2.1)+.25*(d>0)*d,.05*math.sin(t*2.6),0)).to_matrix().to_4x4()
+        k=ease((t-1.35)/1.15);b=ease((t-2.6)/3.);x_,z_,r=bob(g,.6);cam((lerp(1.02,1.40,k)+x_,lerp(4.35,5.12,k),lerp(1.62,lerp(1.46,1.50,b),k)+z_),(lerp(1.62,1.44,k),lerp(7.0,5.98,k),lerp(.50,.66,k)),lerp(22,lerp(27,31,b),k),r,0.)
+    return go
+KN=[.25,.67,1.09]      # 두드리는 때(장면 시작부터 초)
+@shot
+def 노크():
+    """문을 두드린다: 문짝이 튀고 물결이 인다"""
+    s=Room();b0=s.door.matrix_basis.copy()
+    def f():
+        m_=M("유리너머",(.002,.004,.005),.9,var=0.);q=np.linspace(0,2*PI,49)[:-1];P=[(.108*np.sign(math.cos(a))*abs(math.cos(a))**.72,0,max(0.,.075+.092*np.sign(math.sin(a))*abs(math.sin(a))**.80)) for a in q];K.mesh("등받이",[(0,0,.075)]+P,[(0,i+1,(i+1)%48+1) for i in range(48)],m_,smooth=False)
+    sh=grp(f)[0];sh.parent=s.door;sh.matrix_parent_inverse=Matrix()
+    def go(u,t):
+        g=T_[0]+t;a=sum(math.exp(-(t-k)*17)*math.cos((t-k)*62) for k in KN if t>=k);n=sum(1 for k in KN if t>=k);s.push=1.6+1.5*min(1,n)*math.exp(-max(0,t-KN[0])*.6);s.go(g,W0,pt=9.+t*1.2);s.door.matrix_basis=b0@T(0,-.020*a,0)@Ry(.006*a);q=ease((t-.45)/1.5);sh.matrix_basis=T(-.50+.03*math.sin(t*.9),-.0760,1.396)@Matrix.Diagonal((1.15,1.,max(.01,1.85*q),1.));x,z,r=bob(g,.5);j=.010*a;bk=ease((t-1.15)/1.1)
+        cam((1.42+x+j,5.62-.55*bk,1.52+z+j*.6),(1.70,7.4,lerp(1.60,1.82,bk)),25,.02+r+j*.6,0.)
+    return go
+@shot
+def 앞문W():
+    s=Room();w=wet()
+    def go(u,t): g=T_[0]+t;s.push=2.4;s.go(g,W1,pt=3.5+t*2.4);s.drips(g,W1,w);eye(((.95,3.70,1.66),(1.45,7.4,1.36)),((1.22,4.45,1.62),(1.60,7.4,1.44)),u,24,25,t=g)
+    return go
+@shot
+def 천장그대로():
+    """벨이 울린 뒤에도 천장 물방울은 아까와 똑같이 떨어진다"""
+    s=Room();w=wet()
+    def go(u,t): g=T_[0]+t;s.push=2.2;s.go(g,W1,rough=.008);s.drips(g,W1,w);eye(((.34,3.02,1.62),(.60,4.30,3.0)),((.36,3.16,1.62),(.61,4.32,3.0)),u,22,23,t=g,k=1.2)
+    return go
+@shot
+def 두문():
+    """두 문이 한 화면에: 왼쪽 위 2번, 오른쪽 1번"""
+    s=Room();w=wet()
+    def go(u,t): g=T_[0]+t;z=lerp(W1,W1+.10,min(1,t/3.));s.push=2.4;s.go(g,z,pt=5.+t*2.4,rough=.010);s.drips(g,z,w);eye(((.30,.62,1.50),(.86,7.,2.22)),((.40,.95,1.52),(.92,7.,2.52)),min(1,t/3.),21,22,t=g,k=1.3)
+    return go
 if __name__=="__main__":
     n,t,u,o,w,spp=sys.argv[1],float(sys.argv[2]),float(sys.argv[3]),sys.argv[4],int(sys.argv[5]),int(sys.argv[6]);bpy.context.scene.render.threads_mode="FIXED";T_[0]=float(sys.argv[7]) if len(sys.argv)>7 else 1.;f=SH[n]();r=bpy.context.scene.render;r.threads_mode="FIXED";r.threads=1;f(u,t);C.render(o,(w,w*16//9),spp);print(n,"완료",flush=True)
