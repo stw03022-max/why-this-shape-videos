@@ -4,4 +4,4 @@
 되감기 장(583~591)은 앞서 구운 장에서 뽑으므로 `run.sh`는 바로 앞 장으로 자리를 채운다.
 
 ## 둘러보기형(올릴 판)
-`./runb.sh 시작 끝` (전체 888장). 시간표 `hr1b_film.py`, 자막과 소리 `hr1b_finish.py`, 목소리 `../voice_b`.
+`./runb.sh 시작 끝` (전체 888장). 시간표 `hr1b_film.py`, 자막과 소리 `hr1c_finish.py`, 목소리 `../voice_c`(해설 없이 주인공 혼잣말만). `hr1b_finish.py`와 `../voice_b`는 해설이 있던 옛 판.
