@@ -15,8 +15,8 @@ def captions():
             need=ln(p)/RT-(p["t"][1]-p["t"][0]);room=(q["t"][1]-q["t"][0])-ln(q)/RT
             if need>0 and room>0 and q["t"][0]-p["t"][1]<.05: m=round(min(need+.005,room,.18-q.get("late",0)),3);p["t"][1]=round(p["t"][1]+m,3);q["t"][0]=round(q["t"][0]+m,3);q["late"]=q.get("late",0)+m
             elif need>0 and q["t"][0]-p["t"][1]>=.05: p["t"][1]=round(min(p["t"][1]+need+.005,q["t"][0]-.02),3)
-    s=lambda a,b,x:C.append(dict(t=[round(a,2),round(b,2)],pos="mid",y=402,ko=x,en="-",small=True))
-    s(A(1,.1),A(1,2.75),"업계가 말하는 가장 유력한 설명");s(A(3,.3),A(3,4.0),"1960년대 식당");s(A(10,1.25),A(10,4.4),"공주 무령왕릉에서 나온 청동 젓가락");s(A(11,.1),A(11,3.8),"굵기는 알아보기 쉽게 키운 그림")
+    s=lambda a,b,x,y=402:C.append(dict(t=[round(a,2),round(b,2)],pos="mid",y=y,ko=x,en="-",small=True))
+    s(A(1,1.75),A(1,3.3),"업계가 말하는 가장 유력한 설명",720);s(A(7,2.75),A(7,5.3),"업계가 말하는 가장 유력한 설명");s(A(3,.3),A(3,4.0),"1960년대 식당");s(A(10,1.25),A(10,4.4),"공주 무령왕릉에서 나온 청동 젓가락");s(A(11,.1),A(11,3.8),"굵기는 알아보기 쉽게 키운 그림")
     return C
 def sound(vd,out):
     import soundfile as sf,mix;from scipy.signal import butter,sosfilt,resample_poly
