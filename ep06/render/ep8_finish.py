@@ -70,6 +70,9 @@ def sound(vd,out):
     a,b=S["접힘"];room("접힘",.06);[(tick(a+t+.30,.20,700),scrape(a+t,a+t+.30,.09)) for t in(.82,1.72)];swell(a+1.35,a+1.65,300,1500,.06);bell(a+2.02,.07,587,1.2)
     a,b=S["발명"];room("발명",.07);[(clink(a+.44+.5*i,.13,1500+250*i,-.3+.3*i),scrape(a+.25+.5*i,a+.47+.5*i,.07),wood(a+.47+.5*i,.10,500)) for i in range(3)];[creak(a+1.27+.06*k,.05,420+60*k,.10) for k in range(4)]
     a,b=S["서랍"];room("서랍",.07);scrape(a+.45,a+1.02,.17);swell(a+.45,a+1.04,120,700,.16,1.3);boom(a+1.05,.9,66,.5);wood(a+1.05,.30,300);[tick(a+1.25+.12*k,.085,1500 if k%2 else 1200,(-.3,.3)[k%2]) for k in range(14)]
+    def vroom(c,g,f,w=1.1):      # 작은 차 한 대가 왼쪽에서 오른쪽으로 지나간다
+        q=np.arange(int(w*SR))/SR;l=q/w;e=np.sin(np.pi*l)**1.6;h=sum(np.sin(2*np.pi*np.cumsum(f*(1.06-.12*l))/SR*k)*z for k,z in((1,1),(2,.55),(3,.3)))*.35+N(bp(nz(len(q)),160,1100))*.7;j=int((c-w/2)*SR);m=min(len(q),n-j);pn=2*l-1;x[j:j+m,0]+=(h*e*g*(1-.6*pn.clip(0)))[:m];x[j:j+m,1]+=(h*e*g*(1+.6*pn.clip(-1,0)))[:m]
+    [vroom(a+1.73+.61*i,.15,f) for i,f in enumerate((92,108,84,100)) if a+1.73+.61*i<b+.1]
     a,b=S["그물"];room("그물",.06);scrape(a+1.45,a+1.95,.11);clink(a+1.46,.13,1700);swell(a+2.30,a+2.88,400,2600,.13,1.3);[clink(a+2.40+.05*k,.05,1900+130*(k%4),.6-.1*k) for k in range(9)];tick(a+2.90,.24,640);ring(a+2.90,.10,480,1.);clink(a+2.95,.12,2000)
     a,b=S["구김"];room("구김",.06);boom(a+.72,.55,60,.4);creak(a+.74,.15,130,.55);[clink(a+.75+.06*k,.045,rg.uniform(1300,2300),rg.uniform(-.5,.5)) for k in range(9)];swell(a+1.85,a+2.18,200,1500,.16,1.6);boom(a+2.18,.95,48,.8);puff(a+2.18,.40,300,2600,16,.35);creak(a+2.19,.20,210,.32);[clink(a+2.19+.03*k,.07,rg.uniform(1200,2400),rg.uniform(-.6,.6)) for k in range(10)];ring(a+2.5,.09,420,1.)
     a,b=S["걸림"];room("걸림",.06);boom(a+.84,.80,56,.6);ring(a+.85,.16,250,1.2);creak(a+.95,.17,95,.55);[(creak(a+1.55+.42*k,.16,120+14*k,.30),tick(a+1.55+.42*k,.14,420)) for k in range(4)];boom(a+1.80,.45,70,.3)
