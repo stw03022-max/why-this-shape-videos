@@ -36,9 +36,15 @@ def s_ghost():
     def p(u,q):
         K_.at(0,crush=0.);F_(.93*ss(q,.05,.75));w=ss(q,.55,1.75);c=WH.lerp(GB,w);r.matrix_basis=frame(c,c+K_.R.u,1.);show(r,.45<q<2.2);r2.location=c+V((0,-.2,.1));r2.data.energy=5*(.45<q<2.2);k=ease(q/3.0);scam((lerp(.35,1.05,k),lerp(-3.4,-4.1,k),lerp(1.50,1.62,k)),(lerp(.25,.70,k),.3,lerp(.92,.78,k)),lerp(48,45,k))
     return p
+def noroof(all_=True):
+    """지붕과 앞기둥을 치운다: 자막 자리에 흰 지붕선이 지나가지 않게"""
+    for o in C.bpy.data.objects:
+        if o.type in("MESH","CURVE") and not o.hide_render:
+            z=[(o.matrix_world@V(c)) for c in o.bound_box];hi=max(v.z for v in z);lo=min(v.z for v in z)
+            if (all_ and o.name.startswith("지붕")) or (o.name.startswith("자른금") and lo>1.3) or (all_ and hi>1.25 and lo>.8 and o.name.split(".")[0] in("앞기둥","기둥","유리")): o.hide_render=True
 def s_spear():
     """기둥 앞쪽에서 인형 쪽을 본다. 운전대가 사라지고 끝이 뾰족한 창이 된다"""
-    m=st(.45);room8(m);K_=Crash(m,wallon=False);F_=fader([o for o in K_.e.children_recursive if not o.name.startswith("자른금")]);W_=fader(list(K_.R.w.children_recursive));tip=cyl(.034,m["col"],.0015);dot,_=grp(lambda:[torus(a,.0045,m["sens"]) for a in(.030,.062)])
+    m=st(.45);room8(m);K_=Crash(m,wallon=False);F_=fader([o for o in K_.e.children_recursive if not o.name.startswith("자른금")]);W_=fader(list(K_.R.w.children_recursive));noroof(False);tip=cyl(.034,m["col"],.0015);dot,_=grp(lambda:[torus(a,.0045,m["sens"]) for a in(.030,.062)])
     def p(u,q):
         K_.at(0,crush=0.,lean=-.02);F_(.93);w=ss(q,.45,1.0);W_(w);G=GB;U=K_.R.u;between(tip,WH-U*.02,WH+U*(.03+.21*ss(q,.6,1.25)));show(tip,q>.45);c=K_.D.chest();dot.matrix_basis=T(*(c+V((.012,0,.03))))@Ry(PI/2)@S1(.95+.14*math.sin(q*9));show(dot,q>.95)
         h=[V((.10,.12,.72)),V((.10,.56,.72))];hh=hands(K_.R);K_.D.set(HIP,-.02,.05,[a.lerp(b,ease((q-.3)/.8)) for a,b in zip(hh,h)],FEET);k=ease(u);scam((lerp(1.75,1.20,k),lerp(-1.9,-1.05,k),lerp(1.10,.98,k)),(lerp(.45,.18,k),.32,lerp(.86,.93,k)),lerp(42,46,k))
@@ -144,7 +150,7 @@ def s_air():
     return p
 def s_burst():
     """운전자 어깨 너머에서 본 아주 느린 화면. 덮개가 갈라지고 천이 쏟아져 나온다"""
-    m=st(.45);room8(m,"new");K_,B_,fl=bagcar(m,False);show(K_.D.T,1);C.light("AREA",(-.5,-.9,1.7),16,(1.,.90,.76),.3,(.3,.34,1.))
+    m=st(.45);room8(m,"new");K_,B_,fl=bagcar(m,False);noroof();show(K_.D.T,1);C.light("AREA",(-.5,-.9,1.7),16,(1.,.90,.76),.3,(.3,.34,1.))
     def p(u,q):
         K_.at(0,crush=0.,cut=0,lean=-.16,hx=-.03);K_.D.set(HIP-V((.03,0,0)),-.16,.05,hands(K_.R,-.95),FEET);W=K_.R.w.matrix_basis;fl(W,ss(q,.12,.75));k=.02+.98*clamp((q-.28)/2.5)**1.25;c,r=K_.D.head();B_.set(k if q>.28 else 0,W,((c,r),),q*.22,.1);e=ease(q/3.);scam((lerp(-.28,-.42,e),lerp(-.72,-1.02,e),lerp(1.34,1.42,e)),(lerp(.34,.24,e),.33,lerp(.98,1.02,e)),lerp(40,36,e))
     return p
