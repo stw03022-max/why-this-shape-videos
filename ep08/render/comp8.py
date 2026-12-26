@@ -22,7 +22,7 @@ def bg(k):
 def place(b,z,cx,cy,ax,ay,dx=0,dy=0): return cv2.warpAffine(b,np.float32([[z,0,cx-z*ax+dx],[0,z,cy-z*ay+dy]]),(W,H),flags=1,borderMode=cv2.BORDER_REFLECT)
 _v={}
 def layer(k,i):       # (색*투명도, 투명도)
-    if k in("R3","R7","R9","F1"):
+    if k in("R3","F1"):
         c=cv2.imread(f"{H8}/{k}/{i:04d}.png",-1).astype("f4");a=c[...,3:]/255;c=np.dstack([c[...,:3]*a,a*255])
     else:
         if _v.get(k,(0,-9))[1]!=i-1:
@@ -33,7 +33,7 @@ def layer(k,i):       # (색*투명도, 투명도)
     c=cv2.resize(c,(W,H),interpolation=cv2.INTER_CUBIC).clip(0,255);return c[...,:3],c[...,3:]/255
 over=lambda b,f:b*(1-f[1])+f[0]
 def J(k,i):
-    if k in("R3","R7","R9"): return json.load(open(f"{H8}/{k}/{i:04d}.json"))
+    if k=="R3": return json.load(open(f"{H8}/{k}/{i:04d}.json"))
     if k not in _c: _c[k]=json.load(open(PT+k+".json"))
     return _c[k][i]
 FT=lambda z:ImageFont.truetype(D_+"/NanumSquareB.ttf",z)
