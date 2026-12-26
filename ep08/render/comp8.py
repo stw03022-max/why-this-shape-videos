@@ -15,7 +15,7 @@ def bg(k):
     elif k=="A":      # 바닥 높이에서 본 관중석. 그림에 있던 골대는 옆을 덮어 지운다
         b=rd("arena");w=b.shape[1];a0,a1=int(w*.26),int(w*.74);h1=int(b.shape[0]*.165);p=b[:h1].copy();m=(a0+a1)//2;p[:,a0:m]=p[:,a0-(m-a0):a0][:,::-1] if a0>=m-a0 else cv2.resize(p[:,:a0],(m-a0,h1))[:,::-1];p[:,m:a1]=cv2.resize(p[:,a1:],(a1-m,h1))[:,::-1];b[:h1]=p
         q=int(b.shape[0]*.385);b=cv2.GaussianBlur(cv2.resize(b[:q],(1500,int(1500*q/w)),interpolation=2),(0,0),9)*1.25
-    elif k=="G": b=cv2.GaussianBlur(cv2.resize(rd("game2"),(1280,2304),interpolation=2),(0,0),3.4)*1.06
+    elif k=="G": b=cv2.GaussianBlur(cv2.resize(rd("game3"),(1280,2304),interpolation=2),(0,0),3.4)*1.06
     elif k=="S": b=cv2.GaussianBlur(cv2.resize(rd("soil"),(1300,int(1300*1344/768)),interpolation=2),(0,0),12)
     elif k=="V": b=np.fromfunction(lambda y,x:1-.30*(((x-W/2)/(W*.75))**2+((y-H*.45)/(H*.72))**2),(H,W)).clip(.3,1)[...,None].astype("f4")
     _c[k]=b.astype("f4");return _c[k]
@@ -79,7 +79,7 @@ def frame(n):
         j=J(k,i);hy=j["hz"][1];B=bg("A");o=place(B,1.0,j["hz"][0]*.35+W/2*.65,hy+14,B.shape[1]/2,B.shape[0]);yy=np.arange(H,dtype="f4")[:,None,None];c,m=layer(k,i);c=deglare(c) if k=="F8b" else c;fg=ss_arr((yy-hy)/26);m2=m.copy();o=over(o,(c,m2))
         h=np.exp(-((yy-hy)/60)**2)*.28;o=o*(1-h)+np.array([70,58,52.])*h;o=over(o,(c,m2*(np.abs(yy-hy)>0)*0)) if 0 else o;o=grade(o)
     elif k=="F5":
-        B=bg("G");dy=shake(t-1.42,.9)[1];u=ss(t,1.8,4.4);o=place(B,.94-.03*u+.004*t,W/2+16*math.sin(t*1.3),975+10*abs(math.sin(t*4.2)),640,1040,0,dy);o=over(o,layer(k,i));o=fans(o,t);o=grade(o)
+        B=bg("G");dy=shake(t-1.42,.9)[1];u=ss(t,1.8,4.4);o=place(B,.94-.03*u+.004*t,W/2+16*math.sin(t*1.3),975+10*abs(math.sin(t*4.2)),640,1040,0,dy);Y=np.arange(H,dtype="f4")[:,None,None];o=o*(1-.52*ss_arr((560-Y)/90));o=over(o,layer(k,i));o=o*(1-.30*np.exp(-((Y-350)/95)**4));o=fans(o,t);o=grade(o)
     elif k=="farm":
         if "fm" not in _c: _c["fm"]=cv2.imread(PL+"farm3.jpg").astype("f4")
         B=_c["fm"];z=.87+.10*ss(t,-.6,3.3);o=place(B,z,W/2,540,648,868,-3+3*t);r=np.random.default_rng(6)
