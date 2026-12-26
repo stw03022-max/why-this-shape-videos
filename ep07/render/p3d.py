@@ -3,7 +3,7 @@
 import bpy,math,sys,json,os,random;from mathutils import Vector as V
 out,SH,fr=sys.argv[1:4];SPP=int(sys.argv[4]) if len(sys.argv)>4 else 12;PC=int(sys.argv[5]) if len(sys.argv)>5 else 100;os.makedirs(out,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;FPS=24
-A_={"a":17.918,"b":24.404,"c":34.735,"d":40.349,"e":45.446}[SH]     # 문장이 시작되는 때
+A_={"a":17.918,"b":24.404,"c":34.735,"d":40.349,"e":45.446,"h":8.95}[SH]     # 문장이 시작되는 때
 ss=lambda x,a=0,b=1:(lambda q:q*q*(3-2*q))(min(1,max(0,(x-a)/(b-a))));mx=lambda a,b,k:a+(b-a)*k
 def mat(n,c,r=.6,m=0,e=0,a=1):
     x=bpy.data.materials.new(n);x.use_nodes=True;b=x.node_tree.nodes["Principled BSDF"];b.inputs["Base Color"].default_value=(*c,1);b.inputs["Roughness"].default_value=r;b.inputs["Metallic"].default_value=m
@@ -34,7 +34,7 @@ def tor(c,R,r,m,par=None,rot=(math.pi/2,0,0)):
     bpy.ops.mesh.primitive_torus_add(location=c,major_radius=R,minor_radius=r,major_segments=56,minor_segments=14);o=ob(m,par);o.rotation_euler=rot;bpy.ops.object.shade_smooth();return o
 def emp(c=(0,0,0)): o=bpy.data.objects.new("e",None);o.location=c;sc.collection.objects.link(o);return o
 NEW=SH in "de" or SH=="c";D=4.7;N=4;R=.60;ZP=1.86;Y=-.95;ZC=.66;ZV=1.24
-NX={"a":range(-1,5),"b":range(-1,2),"c":range(-1,2),"d":range(0,6),"e":range(-1,2)}[SH];U={}
+NX={"a":range(-1,5),"b":range(-1,2),"c":range(-1,2),"d":range(0,6),"e":range(-1,2),"h":range(-1,2)}[SH];U={}
 class F:      # 채워지는 관: 끝에서부터 길이가 변한다
     def __init__(s,p,q,r,m,g=True):
         s.p,s.q=V(p),V(q);s.o=rod(p,q,r*.80,m);s.L=(s.q-s.p).length;s.g=rod(p,q,r,GL) if g else None
@@ -82,6 +82,20 @@ def hose(u,g):    # g: 0 이어짐, 1 끊겨 늘어짐
         q.handle_left=q.co+V((s_*(.17-.12*g),0,.02+.14*g));p.handle_right=p.co+V((-s_*.20,0,-.03));p.handle_left=p.co;q.handle_right=q.co
     u["cp"].hide_render=g>.02
 for k in NX: unit(k)
+if SH=="h":      # 손 브레이크: 세로 쇠막대에 감긴 사슬이 쇠토막을 당긴다
+    for k,u in U.items():
+        for o in [u["pipe"].o,u["pipe"].g,u["dn"].o,u["dn"].g,u["cg"],u["cb"].o,u["co"].o,u["cp"]]+u["hose"]+u["ends"]: o.location.z-=90
+    for o in list(bpy.data.objects):
+        if o.type=="MESH" and o.name.startswith("Torus") and o.parent is None: o.location.z-=90
+    for sg,e in U[0]["pis"]:
+        for o in e.children:
+            if o not in U[0]["shoe"]: o.location.z-=90
+    for sg,e in U[-1]["pis"]+U[1]["pis"]:
+        for o in e.children: o.location.z-=90
+    HX=2.12;PR=emp();RT=emp((HX,Y-.20,0));rod((.62,Y-.20,R),(HX-.42,Y-.20,R),.030,IR,PR);box((.60,Y-.10,R),(.09,.22,.16),IR,.01,PR);rod((0,0,.35),(0,0,2.35),.045,IR,RT);box((HX,Y-.02,.95),(.16,.30,.08),IR);box((HX,Y-.02,1.75),(.16,.30,.08),IR)
+    CH=[tor((HX-.42+i*.066,Y-.20,R),.040,.013,IR,PR,(0,0,0) if i%2 else (math.pi/2,0,0)) for i in range(6)]
+    for o in CH: o.scale=(1.35,.8,1)
+    for i in range(5): tor((0,0,R-.09+i*.045),.062,.020,IR,RT,(0,0,0))
 g=box((0,20,-.20),(160,60,.1),SNW,0);[box((0,y,.0-.055),(160,.07,.11),RAIL,.01) for y in(Y,.9)];ties=[box((i*.62,0,-.15),(.24,2.9,.10),TIE,.02) for i in range(-30,60)];lum=[]
 rg=random.Random(3)
 for i in range(70): bpy.ops.mesh.primitive_ico_sphere_add(radius=rg.uniform(.05,.16),subdivisions=2,location=(rg.uniform(-18,30),rg.choice((rg.uniform(-3.4,-1.6),rg.uniform(1.8,7))),-.15));o=ob(SNW);o.scale.z=.5;bpy.ops.object.shade_smooth();lum.append((o,o.location.x))
@@ -94,7 +108,11 @@ for ty,en,rot,col in(("SUN",2.4,(48,0,-34),(1,.93,.84)),("SUN",.8,(70,0,50),(.75
 def st(q):
     """돌려줌: 관 채움(k→a,b), 통 채움 파랑/주황, 조임 s, 달린 거리, 터짐(어느 틈, 얼마나), 카메라"""
     Z=dict(pipe={},cb={},co={},s={},tank={},d1={},d2={},burst=None,g=0,slide=0,flow=1)
-    if SH=="a":
+    if SH=="h":
+        w=ss(q,.05,.80)
+        for k in NX: Z["pipe"][k]=(0,0);Z["cb"][k]=0;Z["s"][k]=w if k==0 else 0;Z["d1"][k]=(0,0)
+        Z["turn"]=w;Z["dist"]=dist(q,1.35,1.0,3.2);z=ss(q,0,1.2);Z["cam"]=(V((1.25,mx(-4.5,-4.0,z),1.25)),V((1.42,0,.92)),29)
+    elif SH=="a":
         fx=mx(-7.5,22,ss(q,1.80,3.25));sq=ss(q,3.30,3.75);sn=ss(q,5.05,5.40);grow=mx(-1.2,4.6,ss(q,.55,1.60))
         for k in NX: b=(fx-(k*D-D/2))/D;Z["pipe"][k]=(0,b);cl=min(1,max(0,b-.6))*.10+.9*ss(q,4.55+.02*k,5.10+.02*k);Z["cb"][k]=max(.10*min(1,max(0,b)),cl);Z["s"][k]=ss(q,4.60,5.15);Z["d1"][k]=(0,min(1,max(0,(b-.5)*4)))
         Z["grow"]=grow;Z["dist"]=dist(q,5.0,.8);k=ss(q,2.0,4.3);kk=ss(q,0,2.1)
@@ -144,6 +162,7 @@ for f in FR:
         else: u["dn"].set(*Z["d1"][k])
         if "grow" in Z:      # 관이 뒤로 이어져 나감
             on=Z["grow"]>k-.5;[setattr(o,"hide_render",not on) for o in [u["pipe"].g]+u["hose"]+[u["cp"]]]
+        if SH=="h": PR.location.x=.135*Z["turn"];RT.rotation_euler.z=-Z["turn"]*4.4
         bu=Z["burst"];hose(u,bu[1] if bu and bu[0]==k else 0)
         if "grow" in Z and Z["grow"]<=k-.5: u["cp"].hide_render=True
         for i in range(4):       # 흐르는 알갱이

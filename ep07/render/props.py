@@ -34,7 +34,7 @@ c=bpy.data.cameras.new("c");co=bpy.data.objects.new("c",c);sc.collection.objects
 def look(p,t,lens): co.location=p;co.rotation_euler=(V(t)-V(p)).to_track_quat("-Z","Y").to_euler();c.lens=lens;c.sensor_fit="VERTICAL";c.sensor_height=36
 def orth(x,z,w,dy=4.2): c.type="ORTHO";c.ortho_scale=w;co.location=(x,-40,z+dy);co.rotation_euler=(math.radians(84),0,0)
 w=bpy.data.worlds.new("w");sc.world=w;w.use_nodes=True;w.node_tree.nodes["Background"].inputs[0].default_value=(.62,.68,.75,1);w.node_tree.nodes["Background"].inputs[1].default_value=.9
-s=bpy.data.lights.new("s","SUN");s.energy=2.2;s.angle=.35;s.color=(1,.95,.88);so=bpy.data.objects.new("s",s);so.rotation_euler=(math.radians(52),math.radians(12),math.radians(40 if K in("roof","roofman","bridge") else -28));sc.collection.objects.link(so)
+s=bpy.data.lights.new("s","SUN");s.energy=2.2;s.angle=.35;s.color=(1,.95,.88);so=bpy.data.objects.new("s",s);so.rotation_euler=(math.radians(52),math.radians(12),math.radians(40 if K in("roof","roofman","roof2","roofman2","bridge") else -28));sc.collection.objects.link(so)
 sc.render.engine="CYCLES";sc.cycles.samples=16;sc.cycles.use_denoising=True;sc.view_settings.view_transform="AgX";sc.render.film_transparent=True;sc.render.image_settings.color_mode="RGBA"
 def go(n,a,b): sc.render.resolution_x,sc.render.resolution_y=a,b;sc.render.filepath=f"g/{n}.png";bpy.ops.render.render(write_still=True)
 def P2(p):
@@ -45,7 +45,14 @@ def lie(x0):   # 발판 위에 납작 엎드린 사람(머리가 +x)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=.112,location=(x0+.80,0,z+.13));bpy.context.object.data.materials.append(SK);cap((x0+.79,0,z+.18),(x0+.80,0,z+.215),.118,CO,.105)
     for y,k in((-.10,0),(.10,.12)): cap((x0-.1,y,z),(x0-.52+k,y*1.7,z),.09,TR,.07);cap((x0-.52+k,y*1.7,z),(x0-.95+k,y*1.6,z-.01),.07,TR,.052);cap((x0-.98+k,y*1.6,z),(x0-1.08+k,y*1.8,z-.06),.055,BT,.05)
     for y in(-1,1): cap((x0+.45,y*.2,z+.08),(x0+.62,y*.42,z+.02),.062,CO,.054);cap((x0+.62,y*.42,z+.02),(x0+.92,y*.29,z),.054,CO,.045);cap((x0+.92,y*.29,z),(x0+1.0,y*.27,z),.045,SK,.04)
-if K in("roof","roofman"):
+if K in("roof2","roofman2"):
+    x=-L-GAP/2
+    if K=="roof2": [car(x+k*(L+GAP)) for k in range(0,5)]
+    else: lie(1.35)
+    look((-2.3,-.42,4.95),(4,0,4.30),26);r=sc.render
+    if K=="roofman2": bpy.context.view_layer.update();r.use_border=r.use_crop_to_border=True;r.resolution_percentage=300;r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=.25,.65,.2664,.495;a=[P2((.0,-.6,RZ+.1)),P2((.0,.6,RZ+.1)),P2((2.6,0,RZ+.5))];print("MAN",a)
+    go(K,768,1344);print("AX",P2((60,0,5.1)),P2((20,0,5.1)))
+elif K in("roof","roofman"):
     x=-L-GAP/2
     for k in range(-1,6 if K=="roof" else -1): car(x+k*(L+GAP))
     if K=="roofman":
