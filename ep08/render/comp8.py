@@ -2,7 +2,7 @@
 import cv2,numpy as np,os,sys,math,json;from PIL import Image,ImageDraw,ImageFont
 D_=os.path.dirname(os.path.abspath(__file__));H8=os.environ.get("H8","/tmp/claude-0/s/884718978746/scratchpad/h");PL=D_+"/../plates/";PT=D_+"/../parts/"
 W,H,FPS=1080,1920,24;ss=lambda x,a=0.,b=1.:(lambda q:q*q*(3-2*q))(min(1,max(0,(x-a)/(b-a))));cv2.setNumThreads(1)
-SH=[("F1",0,74),("F2",74,137),("R3",137,251),("F4",251,339),("F5",339,477),("farm",477,547),("F6b",547,575),("F6c",575,607),("R7",607,763),("F8a",763,795),("F8b",795,912),("F9a",912,969),("R9",969,1077),("F10",1077,1196)]
+SH=[("F1",0,74),("F2",74,137),("R3",137,251),("F4",251,339),("F5",339,510),("R6",510,598),("R7",598,763),("F8a",763,795),("F8b",795,912),("F9a",912,969),("R9",969,1077),("F10",1077,1196)]
 rd=lambda n:cv2.imread(PL+n+".png").astype("f4")
 def soft(b): l=b.max(2,keepdims=True)*1.35;return b*np.where(l>120,(120+75*(1-np.exp(-(l-120)/75)))/np.maximum(l,1),1)
 _c={}
@@ -21,7 +21,13 @@ def bg(k):
     _c[k]=b.astype("f4");return _c[k]
 def place(b,z,cx,cy,ax,ay,dx=0,dy=0): return cv2.warpAffine(b,np.float32([[z,0,cx-z*ax+dx],[0,z,cy-z*ay+dy]]),(W,H),flags=1,borderMode=cv2.BORDER_REFLECT)
 _v={}
+def cut_(k,i):     # 나눠 구운 조각 이름과 그 안의 장
+    if k=="F5" and i>=139: return "F5u",i-139
+    if k=="R7" and i>=157: return "R7u",i-157
+    if k=="R6": return ("R6a","R6b","R6c")[min(2,i//30)],i-30*min(2,i//30)
+    return k,i
 def layer(k,i):       # (색*투명도, 투명도)
+    k,i=cut_(k,i)
     if k in("R3","F1"):
         c=cv2.imread(f"{H8}/{k}/{i:04d}.png",-1).astype("f4");a=c[...,3:]/255;c=np.dstack([c[...,:3]*a,a*255])
     else:
@@ -33,6 +39,7 @@ def layer(k,i):       # (색*투명도, 투명도)
     c=cv2.resize(c,(W,H),interpolation=cv2.INTER_CUBIC).clip(0,255);return c[...,:3],c[...,3:]/255
 over=lambda b,f:b*(1-f[1])+f[0]
 def J(k,i):
+    k,i=cut_(k,i)
     if k=="R3": return json.load(open(f"{H8}/{k}/{i:04d}.json"))
     if k not in _c: _c[k]=json.load(open(PT+k+".json"))
     return _c[k][i]
@@ -51,7 +58,7 @@ def fans(o,t):        # 앞줄 관중: 목을 빼고 기웃거린다
         m=cv2.imread(PL+"fans_cut.png",-1).astype("f4");n=json.load(open(PL+"fans.json"));[_f.append(np.dstack([m[:,a:b,:3]*m[:,a:b,3:]/255,m[:,a:b,3:]])) for a,b in n]
     k=ss(t,1.8,4.4);z0=1.0-.10*k
     for i,(x,y,s) in enumerate(((215,1640,1.36),(870,1660,1.36),(545,1800,1.56))):
-        c=_f[i%len(_f)];h,w=c.shape[:2];s=s*z0*560/h;a=ss(t,2.0+.15*i,2.6+.15*i);q=math.sin((t-2)*2.5+i*2.1);r=a*7*q;M=cv2.getRotationMatrix2D((w/2,h),r,s);M[0,2]+=x+a*46*q-w/2;M[1,2]+=y+75*k+a*-34*max(0,math.sin((t-2.3)*2.3+i*1.4))+6*math.sin(t*2.6+i)+s*h*.5-h
+        c=_f[i%len(_f)];h,w=c.shape[:2];s=s*z0*560/h;a=ss(t,2.0+.15*i,2.6+.15*i)*(1-ss(t,6.15,6.6));q=math.sin((t-2)*2.5+i*2.1);r=a*7*q;M=cv2.getRotationMatrix2D((w/2,h),r,s);M[0,2]+=x+a*46*q-w/2;M[1,2]+=y+75*k+a*-34*max(0,math.sin((t-2.3)*2.3+i*1.4))+6*math.sin(t*2.6+i)+s*h*.5-h
         e=cv2.warpAffine(c,M,(W,H),flags=1);e=cv2.GaussianBlur(e,(0,0),2.2);l=e[...,3:]/255;o=o*(1-l)+e[...,:3]*np.array([.46,.40,.38],"f4")
     return o
 rngN=lambda n:np.random.default_rng(1000+n).normal(0,2.2,(H,W,1)).astype("f4")
@@ -70,7 +77,8 @@ def frame(n):
         if k in("F1","F2") and 0<q<.16: add=.30*(1-q/.16)
         o=grade(o)
         if k=="F4": o=stamp(o,"벌금",350,1130,t-1.17,7);o=stamp(o,"출전 정지",650,1420,t-1.71,-6);s=max(shake(t-1.27,1.)[1],shake(t-1.81,1.)[1],key=abs);o=place(o,1.0,W/2,H/2,W/2,H/2,0,s*.8)
-    elif k in("R3","R7","R9","F6c"):
+    elif k in("R3","R7","R9","R6"):
+        t_=t;t=t-88/FPS if k=="R6" else t
         B=bg("M");o=grade(over(place(B,1.06+.02*t,W/2,H/2,W/2,960,-14*t),layer(k,i)));j=J(k,i)
         if k=="R3": o=label(o,"림",j["rim"],(220,690),ss(t,.0,.12)*(1-ss(t,2.05,2.25)));o=label(o,"유리",j["glass"],(700,600),ss(t,.45,.6)*(1-ss(t,2.75,2.95)))
         if k=="R7": o=label(o,"스프링",j["spring"],(720,1330),ss(t,4.55,4.7),(255,190,60))
