@@ -1,7 +1,9 @@
 """첫 장면: 덩크 -> 유리가 하얗게 갈라지고 쏟아진다. python shatter.py 나갈폴더 장,장|a-b [표본] [크기%]"""
 import sys;OUTD,FR=sys.argv[1:3];SPP=int(sys.argv[3]) if len(sys.argv)>3 else 16;PC=int(sys.argv[4]) if len(sys.argv)>4 else 75
-sys.argv=["hoop.py","lib","x","1080","1920"]
+sys.argv=["hoop.py","lib","x","1080","1920"];VAR=__import__('os').environ.get('SH','0')
 exec(open("hoop.py").read())
+print('판',VAR,flush=True)
+if VAR=='1': PAD.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.17,.022,.028,1)
 import numpy as np,random;from scipy.spatial import Voronoi
 FPS=24;TB=.50        # 유리가 깨지는 때(초)
 rng=np.random.default_rng(12);ss=lambda x,a=0.,b=1.:(lambda q:q*q*(3-2*q))(min(1,max(0,(x-a)/(b-a))))
@@ -66,28 +68,55 @@ for _r in((0,0,0),(math.pi/2,0,0),(0,math.pi/2,0)): bpy.ops.mesh.primitive_torus
 from mathutils import Quaternion
 G0=V((0,-.13,RZ));DC=3.05
 root=bpy.data.objects.new("r",None);sc.collection.objects.link(root);root.location=(0,BY,RZ)
+if VAR in '28': root.location=(0,BY-.035,RZ);RIM=[o for i,o in enumerate(RIM) if i!=1];box((0,BY-.022,RZ-.075),(.17,.03,.05),STL,.004);box((0,BY-.055,RZ-.085),(.10,.06,.05),mat('sp',(.8,.55,.05),.3,.6),.01)
 for o in RIM: o.location-=root.location;o.parent=root
+if VAR=='4':
+    stay=stay|((cen[:,1]>gh-.16)&(rng.random(N)<.7));t0[stay]=99;[setattr(o,'hide_render',True) for o in RIM]
+    x=bpy.data.materials.new('tape');x.use_nodes=True;t_=x.node_tree;b_=t_.nodes['Principled BSDF'];b_.inputs['Roughness'].default_value=.4;tc=t_.nodes.new('ShaderNodeTexCoord');sx=t_.nodes.new('ShaderNodeSeparateXYZ');t_.links.new(tc.outputs['Object'],sx.inputs[0]);a_=t_.nodes.new('ShaderNodeMath');a_.operation='ADD';t_.links.new(sx.outputs[0],a_.inputs[0]);t_.links.new(sx.outputs[2],a_.inputs[1]);m_=t_.nodes.new('ShaderNodeMath');m_.operation='MODULO';m_.inputs[1].default_value=.26;ad_=t_.nodes.new('ShaderNodeMath');ad_.operation='ADD';ad_.inputs[1].default_value=13;t_.links.new(a_.outputs[0],ad_.inputs[0]);t_.links.new(ad_.outputs[0],m_.inputs[0]);g_=t_.nodes.new('ShaderNodeMath');g_.operation='GREATER_THAN';g_.inputs[1].default_value=.13;t_.links.new(m_.outputs[0],g_.inputs[0]);mm=t_.nodes.new('ShaderNodeMix');mm.data_type='RGBA';mm.inputs[6].default_value=(.95,.62,.02,1);mm.inputs[7].default_value=(.012,.012,.014,1);t_.links.new(g_.outputs[0],mm.inputs[0]);t_.links.new(mm.outputs[2],b_.inputs['Base Color'])
+    TAPE=[]
+    for z_,a1,y_,s_ in((.80,-.20,-.05,1),(.30,.16,-.07,-1),(.55,-.05,-.09,1)):
+        P_=[];n_=60
+        for i in range(n_+1): u=i/n_*2.5-1.25;w=.014*math.sin(u*7+z_*9);P_+=[(u,w,-.055-.03*(1-(u/1.25)**2)),(u,w+.012*math.sin(u*11),.055-.03*(1-(u/1.25)**2))]
+        me_=bpy.data.meshes.new('t');me_.from_pydata(P_,[],[(2*i,2*i+2,2*i+3,2*i+1) for i in range(n_)]);o_=bpy.data.objects.new('t',me_);me_.materials.append(x);sc.collection.objects.link(o_);o_.rotation_euler=(0,a1,0);TAPE.append((o_,z_,a1,y_,s_))
 def card():          # 선수 그림: 카메라와 나란한 판
     import json;D=3.05;im=bpy.data.images.load(os.path.abspath("g/man_cut.png"));w_,h_=im.size
     x=bpy.data.materials.new("man");x.use_nodes=True;t=x.node_tree;t.nodes.clear();N_=t.nodes.new;L=t.links.new;i=N_("ShaderNodeTexImage");i.image=im;e=N_("ShaderNodeEmission");tr=N_("ShaderNodeBsdfTransparent");m=N_("ShaderNodeMixShader");o=N_("ShaderNodeOutputMaterial");L(i.outputs[0],e.inputs[0]);L(i.outputs[1],m.inputs[0]);L(tr.outputs[0],m.inputs[1]);L(e.outputs[0],m.inputs[2]);L(m.outputs[0],o.inputs[0])
     f=(co.matrix_world.to_quaternion()@V((0,0,-1)));top=CAM+f*D;hh=2*D*18/30;ww=hh*w_/h_
     bpy.ops.mesh.primitive_plane_add(size=1);p=bpy.context.object;p.data.materials.append(x);p.scale=(ww,hh,1);p.rotation_euler=co.rotation_euler;p.location=top;p.visible_shadow=False;return p,top,f
-bpy.context.view_layer.update();HAS=os.path.exists("g/man_cut.png")
+co0=co.matrix_world.copy();bpy.context.view_layer.update();HAS=VAR!='4' and os.path.exists("g/man_cut.png")
 if HAS: MAN,M0,FW=card();S0=tuple(MAN.scale)
-up=co.matrix_world.to_quaternion()@V((0,1,0));rt=co.matrix_world.to_quaternion()@V((1,0,0));cr0=co.rotation_euler.copy()
+up=co.matrix_world.to_quaternion()@V((0,1,0));rt=co.matrix_world.to_quaternion()@V((1,0,0));cr0=co.rotation_euler.copy();cr1=cr0.copy()
+if VAR=="1": co.data.lens=58;_t=V((.05,.05,3.03));cr1=(_t-CAM).to_track_quat('-Z','Y').to_euler();bpy.context.view_layer.update()
+if VAR=='4': co.data.lens=42
 sc.view_settings.view_transform='Standard';sc.view_settings.exposure=-.25
 sc.cycles.samples=SPP;sc.render.resolution_percentage=PC;sc.cycles.transparent_max_bounces=24;sc.cycles.max_bounces=5;sc.render.use_persistent_data=True
 def setup(n):
-    t=n/FPS;q=t-TB;glass_at(t);PL.hide_render=q>0;go_.hide_render=q<=0;[setattr(o,'hide_render',q>.10) for o in LN]
+    t=n/FPS
+    if VAR=='8': PV.rotation_euler=(.018*ss(t,.45,.55)+.20*max(0,t-.72)**1.7,0,0)
+    q=t-TB if VAR in '01' else (-1 if VAR in '28' else 9.);glass_at(t+(8 if VAR=='4' else 0));PL.hide_render=q>0;go_.hide_render=q<=0;[setattr(o,'hide_render',q>.10) for o in LN]
     # 선수: 림 위에서 공을 내리꽂고(0.40초) 매달렸다가, 뜯긴 림을 쥔 채 내려간다
     r=.25*(1-ss(t,-.10,.39));pull=.05*ss(t,.40,.54);fall=max(0,q-.10)*SL*1.75;dz=4.9*fall**2*.80;sw=.07*math.sin(max(0,t-.40)*2.6)*ss(t,.40,.9)
-    root.rotation_euler=(.16*ss(t,.40,.54)+min(.18,.5*fall),0,0);root.location=(0,BY-.02*ss(q,0,.05)-.25*fall,RZ-dz);bpy.context.view_layer.update()
-    g=root.matrix_world@V((0,-BY-.13,0));g.z+=r
+    
+    if VAR in '28':
+        TR=3.0 if VAR=='2' else .98;q=0;th=.40*ss(t,.38,.60)+.05*math.exp(-max(0,t-.6)*5)*math.sin(max(0,t-.6)*16)+.018*math.sin(max(0,t-.8)*5) if t<TR else .40*math.exp(-(t-TR)*4.2)*math.cos((t-TR)*21);sw=.06*math.sin(max(0,t-.40)*2.6)*ss(t,.40,.9)*(1 if t<TR else 1);d_=max(0,t-TR)
+        root.rotation_euler=(max(-.10,th),0,0);bpy.context.view_layer.update();m_=root.matrix_world.copy()
+        if d_>0: root.rotation_euler=(.40,0,0);bpy.context.view_layer.update();m_=root.matrix_world.copy();root.rotation_euler=(max(-.10,th),0,0)
+        g=m_@V((0,-root.location.y-.13,0));g.z+=r-4.9*d_**2
+    else: root.rotation_euler=(.16*ss(t,.40,.54)+min(.18,.5*fall),0,0);root.location=(0,BY-.02*ss(q,0,.05)-.25*fall,RZ-dz);bpy.context.view_layer.update();g=root.matrix_world@V((0,-BY-.13,0));g.z+=r
     if HAS:
         dp=lambda p:(p-CAM).dot(FW_);at0=CAM+(G0-CAM)*(DC/dp(G0));D1=min(DC,dp(g)-.47);at1=CAM+(g-CAM)*(D1/dp(g));k_=(D1/dp(g))/(DC/dp(G0))*dp(G0)/dp(g)*dp(g)/dp(G0);R_=Quaternion(FW_,sw);MAN.location=at1+R_@((M0-at0)*k_);MAN.rotation_euler=(R_@cr0.to_quaternion()).to_euler();MAN.scale=(S0[0]*k_,S0[1]*k_,1)
     [setattr(o,'hide_render',t>1.) for o in BALL.children]
     tb=max(0,t-.40);T_=tb*.55;BALL.location=(0,-.03+.40*ss(T_,.05,.22),RZ+.02+.34*(1-ss(t,-.10,.39)) if t<.40 else RZ+.02-1.1*T_-4.9*T_**2);BALL.rotation_euler=(2.5*t,.3,.2)
-    k=math.exp(-max(0,q)*7)*(q>0);co.location=CAM+FW_*(.22*ss(t,0,3.2))+rt*.018*k*math.sin(q*70)+up*.022*k*math.cos(q*83);co.rotation_euler=cr0
+    k=math.exp(-max(0,q)*7)*(q>0);co.location=CAM+FW_*(.22*ss(t,0,3.2))+rt*.018*k*math.sin(q*70)+up*.022*k*math.cos(q*83);co.rotation_euler=cr1
+    if VAR=='2': co.data.lens=30+13*ss(t,.2,2.8)
+    if VAR=='4':
+        BALL.location=(0,0,-9);co.location=CAM+FW_*.12*t+rt*.10*t;co.rotation_euler=(V((.0,.1,3.33))-co.location).to_track_quat('-Z','Y').to_euler()
+        for i,(o_,z_,a1,y_,s_) in enumerate(TAPE): u=ss(t,.12+.24*i,.42+.24*i);e_=math.exp(-max(0,t-.42-.24*i)*9)*(t>.42+.24*i);o_.location=(s_*(1-u)*3.6,BY+y_,BB+z_+.03*e_*math.sin(t*60));o_.hide_render=u<=0
+if VAR=='8':      # 골대 전체가 앞으로 기운다
+    PV=bpy.data.objects.new('pv',None);sc.collection.objects.link(PV);PV.location=(0,3.6,BB+.40);bpy.context.view_layer.update();im_=PV.matrix_world.inverted()
+    for o in list(bpy.data.objects):
+        if o.type in('CAMERA','LIGHT') or o.parent or o in(PV,BALL) or (HAS and o==MAN) or o.location.y>3.: continue
+        o.parent=PV;o.matrix_parent_inverse=im_
 FW_=co.matrix_world.to_quaternion()@V((0,0,-1))
 os.makedirs(OUTD,exist_ok=True)
 L_=[int(x) for x in FR.split(",")] if "," in FR or "-" not in FR else list(range(*[int(x) for x in FR.split("-")]))
