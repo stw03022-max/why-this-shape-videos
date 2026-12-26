@@ -76,7 +76,7 @@ def frame(n):
         if k=="R7": o=label(o,"스프링",j["spring"],(720,1330),ss(t,4.55,4.7),(255,190,60))
         if k=="R9": o=label(o,"뒤쪽 쇠",(min(985,j["steel"][0]),j["bolt"][1]+45),(850,1290),ss(t,2.0,2.15),(120,170,255));o=label(o,"유리",j["glass"],(620,610),ss(t,.95,1.1)*(1-ss(t,1.9,2.05)))
     elif k in("F8b","F9a"):
-        j=J(k,i);hy=j["hz"][1];B=bg("A");o=place(B,1.0,j["hz"][0]*.35+W/2*.65,hy+14,B.shape[1]/2,B.shape[0]);yy=np.arange(H,dtype="f4")[:,None,None];c,m=layer(k,i);fg=ss_arr((yy-hy)/26);m2=m.copy();o=over(o,(c,m2))
+        j=J(k,i);hy=j["hz"][1];B=bg("A");o=place(B,1.0,j["hz"][0]*.35+W/2*.65,hy+14,B.shape[1]/2,B.shape[0]);yy=np.arange(H,dtype="f4")[:,None,None];c,m=layer(k,i);c=deglare(c) if k=="F8b" else c;fg=ss_arr((yy-hy)/26);m2=m.copy();o=over(o,(c,m2))
         h=np.exp(-((yy-hy)/60)**2)*.28;o=o*(1-h)+np.array([70,58,52.])*h;o=over(o,(c,m2*(np.abs(yy-hy)>0)*0)) if 0 else o;o=grade(o)
     elif k=="F5":
         B=bg("G");dy=shake(t-1.42,.9)[1];u=ss(t,1.8,4.4);o=place(B,.94-.03*u+.004*t,W/2+16*math.sin(t*1.3),975+10*abs(math.sin(t*4.2)),640,1040,0,dy);o=over(o,layer(k,i));o=fans(o,t);o=grade(o)
@@ -91,6 +91,11 @@ def frame(n):
     if add: o=o+(255-o)*add
     if a and i<2: o=o+(255-o)*(.10 if i==0 else .04)
     return (o+rngN(n)).clip(0,255).astype("u1")
+def deglare(c):      # 바닥에 하얗게 탄 조명 반사를 옆 마룻바닥으로 덮음
+    q=c.astype("f4").copy();y0=1600;d=345;r=q[y0:,:735].copy();src=q[y0:,d:d+735];l=cv2.erode(cv2.GaussianBlur(r.min(2),(0,0),5),np.ones((37,37)))
+    u=ss_arr((l-195)/35);u[:,:120]=0;u[:,660:]=0
+    if u.max()<=.02: return c
+    u=cv2.GaussianBlur(cv2.dilate(u,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(151,151))),(0,0),16)[...,None];q[y0:,:735]=r*(1-u)+np.minimum(255,src*1.03+np.array([34,30,18.])*u)*u;return q
 def ss_arr(x): q=np.clip(x,0,1);return q*q*(3-2*q)
 if __name__=="__main__":
     r=[cv2.resize(frame(int(x)),(360,640),interpolation=3) for x in sys.argv[2].split(",")];cv2.imwrite(sys.argv[1],np.hstack(r))
