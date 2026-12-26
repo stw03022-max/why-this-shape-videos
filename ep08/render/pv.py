@@ -9,6 +9,6 @@ for i in range(1,10):
         else: c=(c+" "+w).strip()
     ln.append(c)
     for k,s in enumerate(ln): d.text((540,860+k*96-len(ln)*40),s,font=F,fill="white",anchor="mm")
-    im.save(f"pv{i}.png");e=T[i+1][0] if i<9 else 49.3;o.write(f"file 'pv{i}.png'\nduration {e-(T[i][0] if i>1 else 3.417):.3f}\n")
+    im.save(f"pv{i}.png");e=T[i+1][0] if i<9 else T[9][1]+.8;o.write(f"file 'pv{i}.png'\nduration {e-(T[i][0] if i>1 else 3.417):.3f}\n")
 o.write("file 'pv9.png'\n");o.close()
 v,sr=sf.read("vo.wav");s,_=sf.read("s1.wav");v=v.copy();n=min(len(s),int(T[1][0]*sr));v[:n]=s[:n];sf.write("pv.wav",v,sr)
