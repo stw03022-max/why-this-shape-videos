@@ -15,7 +15,7 @@ def bg(k):
     elif k=="A":      # 바닥 높이에서 본 관중석. 그림에 있던 골대는 옆을 덮어 지운다
         b=rd("arena");w=b.shape[1];a0,a1=int(w*.26),int(w*.74);h1=int(b.shape[0]*.165);p=b[:h1].copy();m=(a0+a1)//2;p[:,a0:m]=p[:,a0-(m-a0):a0][:,::-1] if a0>=m-a0 else cv2.resize(p[:,:a0],(m-a0,h1))[:,::-1];p[:,m:a1]=cv2.resize(p[:,a1:],(a1-m,h1))[:,::-1];b[:h1]=p
         q=int(b.shape[0]*.385);b=cv2.GaussianBlur(cv2.resize(b[:q],(1500,int(1500*q/w)),interpolation=2),(0,0),9)*1.25
-    elif k=="G": b=cv2.GaussianBlur(cv2.resize(rd("game2"),(1300,int(1300*1344/768)),interpolation=2),(0,0),2.2)*1.08
+    elif k=="G": b=cv2.GaussianBlur(cv2.resize(rd("game2"),(1280,2304),interpolation=2),(0,0),3.4)*1.06
     elif k=="S": b=cv2.GaussianBlur(cv2.resize(rd("soil"),(1300,int(1300*1344/768)),interpolation=2),(0,0),12)
     elif k=="V": b=np.fromfunction(lambda y,x:1-.30*(((x-W/2)/(W*.75))**2+((y-H*.45)/(H*.72))**2),(H,W)).clip(.3,1)[...,None].astype("f4")
     _c[k]=b.astype("f4");return _c[k]
@@ -49,9 +49,9 @@ _f=[]
 def fans(o,t):        # 앞줄 관중: 목을 빼고 기웃거린다
     if not _f:
         m=cv2.imread(PL+"fans_cut.png",-1).astype("f4");n=json.load(open(PL+"fans.json"));[_f.append(np.dstack([m[:,a:b,:3]*m[:,a:b,3:]/255,m[:,a:b,3:]])) for a,b in n]
-    k=ss(t,1.8,4.4);z0=1.0-.20*k
-    for i,(x,y,s) in enumerate(((230,1500,1.25),(850,1520,1.25),(545,1660,1.45))):
-        c=_f[i%len(_f)];h,w=c.shape[:2];s=s*z0*560/h;a=ss(t,2.0+.15*i,2.6+.15*i);q=math.sin((t-2)*2.5+i*2.1);r=a*7*q;M=cv2.getRotationMatrix2D((w/2,h),r,s);M[0,2]+=x+a*46*q-w/2;M[1,2]+=y+60*k+a*-34*max(0,math.sin((t-2.3)*2.3+i*1.4))+6*math.sin(t*2.6+i)+s*h*.5-h
+    k=ss(t,1.8,4.4);z0=1.0-.10*k
+    for i,(x,y,s) in enumerate(((215,1640,1.36),(870,1660,1.36),(545,1800,1.56))):
+        c=_f[i%len(_f)];h,w=c.shape[:2];s=s*z0*560/h;a=ss(t,2.0+.15*i,2.6+.15*i);q=math.sin((t-2)*2.5+i*2.1);r=a*7*q;M=cv2.getRotationMatrix2D((w/2,h),r,s);M[0,2]+=x+a*46*q-w/2;M[1,2]+=y+75*k+a*-34*max(0,math.sin((t-2.3)*2.3+i*1.4))+6*math.sin(t*2.6+i)+s*h*.5-h
         e=cv2.warpAffine(c,M,(W,H),flags=1);e=cv2.GaussianBlur(e,(0,0),2.2);l=e[...,3:]/255;o=o*(1-l)+e[...,:3]*np.array([.46,.40,.38],"f4")
     return o
 rngN=lambda n:np.random.default_rng(1000+n).normal(0,2.2,(H,W,1)).astype("f4")
@@ -79,10 +79,10 @@ def frame(n):
         j=J(k,i);hy=j["hz"][1];B=bg("A");o=place(B,1.0,j["hz"][0]*.35+W/2*.65,hy+14,B.shape[1]/2,B.shape[0]);yy=np.arange(H,dtype="f4")[:,None,None];c,m=layer(k,i);fg=ss_arr((yy-hy)/26);m2=m.copy();o=over(o,(c,m2))
         h=np.exp(-((yy-hy)/60)**2)*.28;o=o*(1-h)+np.array([70,58,52.])*h;o=over(o,(c,m2*(np.abs(yy-hy)>0)*0)) if 0 else o;o=grade(o)
     elif k=="F5":
-        B=bg("G");dy=shake(t-1.42,.9)[1];u=ss(t,1.8,4.4);o=place(B,1.12-.08*u+.004*t,W/2-10*math.sin(t*.9),900,B.shape[1]/2,B.shape[0]*.50,0,dy);o=over(o,layer(k,i));o=fans(o,t);o=grade(o)
+        B=bg("G");dy=shake(t-1.42,.9)[1];u=ss(t,1.8,4.4);o=place(B,.94-.03*u+.004*t,W/2+16*math.sin(t*1.3),975+10*abs(math.sin(t*4.2)),640,1040,0,dy);o=over(o,layer(k,i));o=fans(o,t);o=grade(o)
     elif k=="farm":
-        if "fm" not in _c: _c["fm"]=cv2.resize(rd("farm2"),(1296,2268),interpolation=cv2.INTER_CUBIC)
-        B=_c["fm"];z=.86+.20*ss(t,-.6,3.3);o=place(B,z,W/2,H*.56,648,2268*.56,-10+6*t);r=np.random.default_rng(6)
+        if "fm" not in _c: _c["fm"]=cv2.imread(PL+"farm3.jpg").astype("f4")
+        B=_c["fm"];z=.87+.10*ss(t,-.6,3.3);o=place(B,z,W/2,540,648,868,-3+3*t);r=np.random.default_rng(6)
         l=np.zeros((H//2,W//2),"f4")
         for _ in range(60):
             x0,y0,v,s,w=r.uniform(0,1),r.uniform(.25,1),r.uniform(.04,.13),r.uniform(1.2,3.4),r.uniform(0,6);x=((x0+v*t)%1)*W/2;y=(y0-.03*t+.012*math.sin(t*2+w))*H/2;cv2.circle(l,(int(x*8),int(y*8)),int(s*8),float(r.uniform(.25,.8)),-1,cv2.LINE_AA,3)
