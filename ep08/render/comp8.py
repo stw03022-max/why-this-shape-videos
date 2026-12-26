@@ -39,8 +39,8 @@ def J(k,i):
 FT=lambda z:ImageFont.truetype(D_+"/NanumSquareB.ttf",z)
 def label(o,s,p,q,a,col=(255,214,64)):    # 이름표: p 를 가리키고 q 에 글
     if a<=.01: return o
-    S=2;im=Image.new("RGBA",(W*S,H*S));d=ImageDraw.Draw(im);f=FT(50*S);w=d.textlength(s,f);x,y=q[0]*S,q[1]*S;d.line([(p[0]*S,p[1]*S),(x,y)],fill=(255,255,255,255),width=5*S);d.ellipse([p[0]*S-10*S,p[1]*S-10*S,p[0]*S+10*S,p[1]*S+10*S],fill=(*col,255),outline=(255,255,255,255),width=3*S)
-    d.rounded_rectangle([x-w/2-24*S,y-40*S,x+w/2+24*S,y+40*S],20*S,fill=(16,20,30,235),outline=(*col,255),width=4*S);d.text((x,y),s,font=f,fill=(255,255,255,255),anchor="mm");e=np.asarray(im.resize((W,H),Image.LANCZOS)).astype("f4");k=e[...,3:]/255*a;return o*(1-k)+e[...,2::-1]*k
+    S=2;im=Image.new("RGBA",(W*S,H*S));d=ImageDraw.Draw(im);f=FT(58*S);w=d.textlength(s,f);x,y=q[0]*S,q[1]*S;d.line([(p[0]*S,p[1]*S),(x,y)],fill=(255,255,255,255),width=5*S);d.ellipse([p[0]*S-10*S,p[1]*S-10*S,p[0]*S+10*S,p[1]*S+10*S],fill=(*col,255),outline=(255,255,255,255),width=3*S)
+    d.rounded_rectangle([x-w/2-24*S,y-45*S,x+w/2+24*S,y+45*S],20*S,fill=(16,20,30,235),outline=(*col,255),width=4*S);d.text((x,y),s,font=f,fill=(255,255,255,255),anchor="mm");e=np.asarray(im.resize((W,H),Image.LANCZOS)).astype("f4");k=e[...,3:]/255*a;return o*(1-k)+e[...,2::-1]*k
 def stamp(o,s,x,y,t,rot):
     if t<0: return o
     z=1+1.3*(1-ss(t,0,.10));al=ss(t,0,.05);f=FT(150);im=Image.new("RGBA",(W,H));d=ImageDraw.Draw(im);w=d.textlength(s,f);d.rounded_rectangle([W/2-w/2-46,H/2-112,W/2+w/2+46,H/2+112],26,fill=(150,14,12,215),outline=(255,240,235,255),width=11);d.text((W/2,H/2-4),s,font=f,fill=(255,244,240,255),anchor="mm")
@@ -74,7 +74,7 @@ def frame(n):
         B=bg("M");o=grade(over(place(B,1.06+.02*t,W/2,H/2,W/2,960,-14*t),layer(k,i)));j=J(k,i)
         if k=="R3": o=label(o,"림",j["rim"],(220,690),ss(t,.0,.12)*(1-ss(t,2.05,2.25)));o=label(o,"유리",j["glass"],(700,600),ss(t,.45,.6)*(1-ss(t,2.75,2.95)))
         if k=="R7": o=label(o,"스프링",j["spring"],(720,1330),ss(t,4.55,4.7),(255,190,60))
-        if k=="R9": o=label(o,"뒤쪽 쇠",j["steel"],(840,1280),ss(t,2.0,2.15),(120,170,255));o=label(o,"유리",j["glass"],(620,610),ss(t,.95,1.1)*(1-ss(t,1.9,2.05)))
+        if k=="R9": o=label(o,"뒤쪽 쇠",(min(985,j["steel"][0]),j["bolt"][1]+45),(850,1290),ss(t,2.0,2.15),(120,170,255));o=label(o,"유리",j["glass"],(620,610),ss(t,.95,1.1)*(1-ss(t,1.9,2.05)))
     elif k in("F8b","F9a"):
         j=J(k,i);hy=j["hz"][1];B=bg("A");o=place(B,1.0,j["hz"][0]*.35+W/2*.65,hy+14,B.shape[1]/2,B.shape[0]);yy=np.arange(H,dtype="f4")[:,None,None];c,m=layer(k,i);fg=ss_arr((yy-hy)/26);m2=m.copy();o=over(o,(c,m2))
         h=np.exp(-((yy-hy)/60)**2)*.28;o=o*(1-h)+np.array([70,58,52.])*h;o=over(o,(c,m2*(np.abs(yy-hy)>0)*0)) if 0 else o;o=grade(o)
