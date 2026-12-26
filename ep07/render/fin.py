@@ -41,7 +41,7 @@ def seg(out,a,b):
     for n in range(int(a),int(b)): p.stdin.write(film.frame(n).tobytes())
     p.stdin.close();assert p.wait()==0;print(out,"끝",flush=True)
 def film(src,wav,out):
-    R=sp.Popen(["ffmpeg","-v","error","-i",src,"-f","rawvideo","-pix_fmt","rgb24","-"],stdout=sp.PIPE);E=sp.Popen(["ffmpeg","-y","-v","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r","24","-i","-","-i",wav,"-c:v","libx264","-crf","17","-preset","medium","-pix_fmt","yuv420p","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-c:a","aac","-b:a","256k","-ar","48000","-movflags","+faststart","-shortest",out],stdin=sp.PIPE)
+    R=sp.Popen(["ffmpeg","-v","error","-i",src,"-f","rawvideo","-pix_fmt","rgb24","-"],stdout=sp.PIPE);E=sp.Popen(["ffmpeg","-y","-v","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r","24","-i","-","-i",wav,"-c:v","libx264","-crf","20","-preset","fast","-pix_fmt","yuv420p","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-c:a","aac","-b:a","256k","-ar","48000","-movflags","+faststart","-shortest",out],stdin=sp.PIPE)
     I=[(a,b,draw(s)[0]) for a,b,s in captions()]+[(a,b,draw(s,42,408)[0]) for a,b,s in SM];I=[(a,b,(lambda ys:(ys[0],ys[-1]+1,i[ys[0]:ys[-1]+1]))(np.nonzero(i[...,3].any(1))[0])) for a,b,i in I];n=0
     while True:
         q=R.stdout.read(W*H*3)

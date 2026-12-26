@@ -46,7 +46,10 @@ def NEAR():
     C=rd("o/C45.png");c3=g4("cars");A=sm(c3[...,3]>128);A[:700,200:320]=0;w=np.zeros(A.shape,"f4");w[685:738,200:318]=c3[685:738,200:318,3]/255;C=np.where(w[...,None]>.05,c3[...,:3]*1.25+8,C);z=np.zeros_like(A);z[685:800,200:318]=1
     return grade(C.astype("f4"),.98,1.10),np.where(z>0,np.maximum((c3[...,3]>128).astype("f4"),w),A).astype("f4")
 @once
-def PL(n,man=False): o=rd(f"o/{n}.png");g=g4(n);o=o[:g.shape[0],:g.shape[1]];return grade(o,1.02,1.08),matte(o,g,man)
+def PL(n,man=False):
+    o=rd(f"o/{n}.png") if n!="crank" else rd("o/crank21.png");g=g4(n)
+    if n=="crank": m=np.zeros(o.shape[:2],"f4");m[730:1020,325:535]=1;m=cv2.GaussianBlur(m,(0,0),6)[...,None]*np.clip((60-cv2.GaussianBlur(o,(0,0),1)[...,:1])/20,0,1)*(o[...,2:]<120);o=o*(1-m)+o.mean(2,keepdims=True)*.8*m;o[1000:,690:]=o[1000:,690:]
+    o=o[:g.shape[0],:g.shape[1]];return grade(o,1.02,1.08),matte(o,g,man)
 @once
 def SPOKE(i): g=g4(f"cw{i}");y,x=np.nonzero(g[...,3]>60);b=(y.min()-3,y.max()+4,x.min()-3,x.max()+4);g=g[b[0]:b[1],b[2]:b[3]];return g[...,:3]*1.15+6,g[...,3]/255,b
 @once
@@ -55,7 +58,7 @@ def BG(i): return rd("o/bg2.png")[:,:1180] if i==2 else rd("o/bg1.png")[34:742,7
 def SCB(i,s):
     b=BG(i);B=cv2.resize(b,None,fx=s,fy=s,interpolation=cv2.INTER_CUBIC);return np.hstack([B,B[:,::-1],B[:,:W]])
 @once
-def SCG(i,s,yl,st=1.9): b=BG(i);g=b[yl:];h=int(g.shape[0]*s*st);G=cv2.resize(np.hstack([g,g[:,::-1]]),(int(b.shape[1]*2*s*1.5),h),interpolation=cv2.INTER_LINEAR);G=np.vstack([G,G[::-1],G,G[::-1]]);return np.hstack([G,G[:,:W+400]])
+def SCG(i,s,yl,st=1.9): b=BG(i);w_=b.shape[1];g=b[yl:] if i==2 else b[yl:,int(.17*w_):int(.80*w_)];h=int(g.shape[0]*s*st);G=cv2.resize(np.hstack([g,g[:,::-1]]),(int(g.shape[1]*2*s*1.5),h),interpolation=cv2.INTER_LINEAR);G=np.vstack([G,G[::-1],G,G[::-1]]);return np.hstack([G,G[:,:W+400]])
 def scape(i,yl,s,gy,xb,xg,bl):
     """gy: 들판이 시작되는 화면 줄. xb, xg: 먼 풍경과 들판이 흘러간 양(px). bl: 들판 번짐"""
     B=SCB(i,s);w=B.shape[1]-W;x=int(xb)%w;top=gy-int(yl*s);f=np.empty((H,W,3),"f4");o=B[:,x:x+W];y0=max(0,top);src=o[max(0,-top):];n=min(H-y0,len(src));f[y0:y0+n]=src[:n]
@@ -148,7 +151,7 @@ def s1c(t):
     im,a,b=SPOKE(int(an/(pi/30))%10);o=put(o,(im,a),b[2]*s,b[0]*s,s);b_=None
     # 두 손은 바퀴 위로 다시
     m=np.zeros(S[1].shape,"f4");cv2.ellipse(m,(int(.455*768),int(.555*1344)),(26,22),0,0,360,1.,-1);cv2.ellipse(m,(int(.632*768),int(.552*1344)),(24,20),0,0,360,1.,-1);d=S[0];skin=((d[...,2]>d[...,0]*1.22)&(d[...,2]>70)|(d.mean(2)<34)).astype("f4");o=put(o,(d,cv2.GaussianBlur(m*skin,(0,0),1.)*S[1]),0,0,s)
-    r=.016*sin(w*5.2);return snow(view(o,1.05+.16*ss(q,0,1.9),560,900,rock(t,.8)+7*sin(w*5.2),rock(t+.4,.9),r),t,1300,7)
+    r=.016*sin(w*5.2);return snow(view(o,1.05+.15*ss(q,0,1.9),560,430,rock(t,.8)+7*sin(w*5.2),62+rock(t+.4,.9),r),t,1300,7)
 def s2a(t): q=t-10.12;return runside(t,2.95,1.2+q*4.4,430+150*q,1075,1500,1900,8,420,.80)
 @once
 def LIE():
@@ -162,22 +165,22 @@ def s2b(t):
     o=put(o,PL("roof2"),0,0,s);o=put(o,LIE(),.25*W,.505*H,s/3);dk=math.exp(-((t-TP)/.075)**2)*.88+.30*math.exp(-((t-TP+.12)/.10)**2);o=o*(1-dk)+np.array([20,19,20.],"f4")*dk;j=14*math.exp(-abs(t-TP)*7)
     o=snowz(o,t,VX,VY,170,1.7);return view(o,1.03+.05*ss(t,11.2,13.6),VX,VY+200,rock(t)+j*sin(t*90),rock(t+.2)+j*cos(t*77))
 def s3(t):
-    q=t-13.66;v=10.;T1,T2=.45,1.85;tr=min(q,T2)-T1;x=v*q if q<T1 else v*T1+v*tr-v*tr*tr/(2*(T2-T1));HT=(2.55,2.98,3.40);push=sum(.62*(1-math.exp(-max(0,q-h)*6)) for h in HT);X=x+push;c=ss(q,1.90,2.55);k=mx(84,66,c);cx=X+mx(3.2,-8.6,c)+.8*ss(q,2.6,4.1);yr=1330
+    q=t-13.66;v=10.;T1,T2=.45,1.70;tr=min(q,T2)-T1;x=v*q if q<T1 else v*T1+v*tr-v*tr*tr/(2*(T2-T1));HT=(2.55,2.98,3.40);push=sum(1.05*(1-math.exp(-max(0,q-h)*5)) for h in HT);X=x+push;c=ss(q,1.55,2.45);k=mx(84,47,c);cx=x+mx(3.2,-12.2,c)+1.0*ss(q,2.6,4.1);yr=1330
     imp=max([math.exp(-(q-h)*7) if q>=h else 0 for h in HT]);vv=max(0,v*(1-cl((q-T1)/(T2-T1))));o=scape(1,618,2.05,1225,cx*14+300,cx*k,vv*k/FPS*.8);o=haze(o,1035,230,.60);o=track(o,yr,k);sp=X-5.75-10.5;car=[]
     for i,h in enumerate(HT):
-        base=sp-i*11.65;off=0 if q>=h else -(h-q)*6.5;lift=9*math.exp(-(q-h)*5)*abs(sin((q-h)*16)) if q>=h else 0;car.append((base+off,lift,(q-h)))
-    for i,(xx,l,a) in enumerate(car): o=dcar(o,xx,cx,k,yr,xx,-l+rock(t+i,.6),.012*math.exp(-max(0,a)*5)*sin(a*20) if a>0 else 0)
+        base=sp-i*11.65;off=0 if q>=h else -(h-q)*8.5;lift=30*math.exp(-(q-h)*5)*abs(sin((q-h)*16)) if q>=h else 0;car.append((base+off,lift,(q-h)))
+    for i,(xx,l,a) in enumerate(car): o=dcar(o,xx,cx,k,yr,xx,-l+rock(t+i,.6),-.045*math.exp(-max(0,a)*4)*abs(sin(a*13)) if a>0 else 0)
     o=dloco(o,X,cx,k,yr,X,dy=rock(t,.4)*(q<T2));sx=lambda z:540+(z-cx)*k;o=smoke(o,sx(X+7.75),yr-4.95*k,t,vv*k,k/60,18,al=.55)
     if T1<q<T2: 
         for z in(2.55,4.55,8.3): o=sparks(o,sx(X+z)-10,yr-4,t,18,-1,.8,int(z*9))
     for i,h in enumerate(HT):
         a=q-h
-        if 0<=a<.9: xj=sx(sp-i*11.65+10.5+.55);o=sparks(o,xj,yr-1.0*k,t,int(60*math.exp(-a*9)),(-1,1)[int(t*FPS)%2],1.4,i);o=puffs(o,[(xj+u*(40+260*a**.6),yr-1.2*k-w*90*a**.6,30+90*a,.62*math.exp(-a*3.4)) for u in(-1,-.4,.3,1) for w in(0,1,2.2)],(236,235,233))
-    o=snow(o,t,700,4,150);return view(o,1.04,540,1100,18*imp*sin(t*88),12*imp*cos(t*71))
+        if 0<=a<.9: xj=sx(sp-i*11.65+10.5+.55);o=sparks(o,xj,yr-1.0*k,t,int(90*math.exp(-a*7)),(-1,1)[int(t*FPS)%2],1.6,i);o=puffs(o,[(xj+u*(30+230*a**.6),yr-.8*k-w*80*a**.6,24+80*a,.60*math.exp(-a*3.2)) for u in(-1,-.4,.3,1) for w in(0,1,2.2)],(236,235,233))
+    o=snow(o,t,700,4,150);return view(o,1.05,540,1150,24*imp*sin(t*88),16*imp*cos(t*71))
 # ---- 원리 장면(3D) 얹기
 _v={}
 def part(f):
-    for p in _v.get("L") or _v.setdefault("L",[(int(os.path.basename(x)[:4]),int(os.path.basename(x)[5:9]),x) for x in sorted(glob.glob(f"{P}/parts/*.json"))]):
+    for p in _v.get("L") or _v.setdefault("L",[(int(os.path.basename(x)[:4]),int(os.path.basename(x)[5:9]),x) for x in sorted(glob.glob(f"{P}/parts/*.json")) if not x.endswith("1030_1088.json")][::-1]):
         if p[0]<=f<p[1]: break
     else: return None
     b=p[2][:-5]
@@ -196,8 +199,11 @@ def d3(t):
             L=[]
             for i in range(30):
                 b=a-i*.055
-                if 0<b<.85: j=i*2.4;sg=(-1,1)[i%2];L.append((x+sg*(30+260*b**.6)*(.6+.4*abs(sin(j))),y+20+(150*sin(j*1.7))*b+120*b*b,26+150*b**.7,.78*math.exp(-b*3.2)*max(0,1-a*.35)))
-            o=puffs(o,L,(255,232,205))
+                if 0<b<.85: j=i*2.4;sg=(-1,1)[i%2];L.append((x+sg*(30+260*b**.6)*(.6+.4*abs(sin(j))),y+20+(150*sin(j*1.7))*b+120*b*b,30+150*b**.7,.95*math.exp(-b*2.6)*max(0,1-a*.35)))
+            o=puffs(o,L,(250,196,138));kk=max(0,1-a*.5);l=np.zeros((H,W),"f4");r_=np.random.default_rng(f*3+1)
+            for i in range(int(90*kk)):      # 뿜어 나오는 줄기
+                sg=(-1,1)[i%2];an=r_.uniform(.15,1.25);d_=r_.uniform(10,330)*(.5+.5*kk);le=r_.uniform(30,110);X=x+sg*(26+d_*cos(an));Y=y+30+d_*sin(an);cv2.line(l,(int(X*8),int(Y*8)),(int((X+sg*le*cos(an))*8),int((Y+le*sin(an))*8)),float((1-d_/360)*r_.uniform(.4,1)),int(r_.integers(2,7)),cv2.LINE_AA,3)
+            l=cv2.GaussianBlur(l,(0,0),2.2)[...,None]*.9*kk;o=o*(1-l)+np.array([255,226,190.],"f4")*l
             if a<.12: o=sparks(o,x,y,t,50,(-1,1)[f%2],1.6)
     if J["s"]>.45 and _v["J"].get(str(f+1),J)["dist"]-J["dist"]>.012:
         for x,y,s in J["wheel"]:
