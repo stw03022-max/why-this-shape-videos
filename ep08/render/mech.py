@@ -2,7 +2,7 @@
 2: 림이 유리에 바로 박힘 / 6: 스프링 림 / 8: 유리 구멍을 지나 뒤쪽 쇠에 바로 붙임"""
 import sys;S_,OUTD,FR=sys.argv[1:4];SPP=int(sys.argv[4]) if len(sys.argv)>4 else 12;PC=int(sys.argv[5]) if len(sys.argv)>5 else 75
 sys.argv=["hoop.py","lib","x","1080","1920"];exec(open("hoop.py").read())
-import random;DROP=os.environ.get('DROP')=='1';FPS=24;ss=lambda x,a=0.,b=1.:(lambda q:q*q*(3-2*q))(min(1,max(0,(x-a)/(b-a))));mx=lambda a,b,k:a+(b-a)*k
+import random;DROP=os.environ.get('DROP')=='1';SWAP=os.environ.get('SWAP')=='1';FPS=24;ss=lambda x,a=0.,b=1.:(lambda q:q*q*(3-2*q))(min(1,max(0,(x-a)/(b-a))));mx=lambda a,b,k:a+(b-a)*k
 def noisy(x,sc_=40,amt=.3,bump=.10):
     t=x.node_tree;b=t.nodes["Principled BSDF"];n=t.nodes.new("ShaderNodeTexNoise");n.inputs["Scale"].default_value=sc_;n.inputs["Detail"].default_value=6;co_=t.nodes.new("ShaderNodeTexCoord");t.links.new(co_.outputs["Object"],n.inputs["Vector"])
     k=b.inputs["Base Color"].default_value[:3];r=t.nodes.new("ShaderNodeValToRGB");r.color_ramp.elements[0].position=.32;r.color_ramp.elements[1].position=.70;r.color_ramp.elements[0].color=(*[v*(1-amt) for v in k],1);r.color_ramp.elements[1].color=(*[min(1,v*(1+amt)) for v in k],1)
@@ -56,12 +56,13 @@ if S_=="2":
     for z in BZ: bolt(GY-GT/2-.034,GY+GT/2+.012,z)
     box((0,GY+GT/2+.006,RZ-.025),(.15,.012,.20),STE,.003)
 elif S_=="6":
-    ye=.30;ring(ROOT);pt(box((0,.235,RZ-.012),(.15,.13,.022),RIMM,.005),ROOT);box((0,GY-GT/2-.012,2.995),(.18,.024,.38),STE,.006)
+    _b4=set(sc.collection.all_objects);ye=.30;ring(ROOT);pt(box((0,.235,RZ-.012),(.15,.13,.022),RIMM,.005),ROOT);box((0,GY-GT/2-.012,2.995),(.18,.024,.38),STE,.006)
     for s in(-1,1): box((s*.082,.325,RZ-.005),(.014,.07,.075),STE,.004)
     rod((-.10,.30,RZ),(.10,.30,RZ),.013,BLT)
     box((0,.265,2.862),(.13,.20,.018),STE,.004);box((0,.33,2.835),(.03,.09,.06),STE,.003)
     for z in BZ: bolt(GY-GT/2-.030,GY+GT/2+.012,z)
     rod((0,.215,2.87),(0,.215,2.92),.012,BLT)
+    PLATE=[(o,o.location.y) for o in sc.collection.all_objects if o not in _b4 and o is not ROOT and o.parent is None]
     cu=bpy.data.curves.new("s","CURVE");cu.dimensions="3D";cu.bevel_depth=.0105;cu.bevel_resolution=6;sp=cu.splines.new("POLY");NS=220;sp.points.add(NS-1);SPC=bpy.data.objects.new("s",cu);cu.materials.append(SPR);sc.collection.objects.link(SPC)
 else:
     ye=GY-GT/2-.02
@@ -109,6 +110,14 @@ def setup(n):
         kk=math.exp(-max(0,t-1.55)*12)*(t>1.55);p=p+V((0,0,.012*kk*math.cos(t*90)))
     if DROP:       # 떼어 온 스프링이 림 밑에 끼워진다
         u=ss(t,.0,.42);w_=max(0,t-.42);th=.05*math.exp(-w_*7)*math.sin(w_*34)*(w_>0);AR.scale=(1e-4,)*3;on=0;P=None;spring(RZ-.024-.085*math.sin(th)-.004);SPC.location=(.75*(1-u),-.9*(1-u),.32*(1-u));SPR.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value=(1,.55,.05,1);SPR.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value=.45*math.exp(-w_*2);p=V((1.75,-.92,3.42)).lerp(V(CA[0]),ss(t,0,1.35));l=V(CA[2])
+    if SWAP:
+        TS=float(os.environ.get('TS','2.0'));s_=1-ss(t,.0,.62);sl=-.75*s_
+        for o,y in PLATE: o.location.y=y+sl
+        ROOT.location.y=.30+sl;u=ss(t,TS,TS+.42);w_=max(0,t-TS-.42);h_=max(0,t-.62)
+        th=(.16*ss(t,.62,.95)+.03*math.exp(-h_*6)*math.sin(h_*24))*(1-ss(t,TS+.30,TS+.46))+.05*math.exp(-w_*7)*math.sin(w_*34)*(w_>0)
+        AR.scale=(1e-4,)*3;on=0;P=None;spring(RZ-.024-.085*math.sin(max(th,-.05))-.004 if u>=1 else RZ-.028);SPC.location=(.75*(1-u),-.9*(1-u),.32*(1-u)) if t>TS else (0,0,-9)
+        SPR.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value=(1,.55,.05,1);SPR.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value=.45*math.exp(-w_*2)
+        k=ss(t,0,3.62);p=V((1.95,-1.02,3.48)).lerp(V(CA[0]),k);l=V((0,.02,2.99)).lerp(V(CA[2]),k)
     ROOT.rotation_euler=(th,0,0);bpy.context.view_layer.update()
     if S_=="6":
         m=ROOT.matrix_world;q=lambda x,y,z=0:m@V((x,y-.30,z));P=[[q(s*.02,-RR),q(s*.17,-.12),q(s*.13,.17),q(s*.04,.215,-.02),V((s*.045,.215,2.96)),V((s*.045,.215,2.89))] for s in(1,-1,1,1)];on2=on*(t>4);beads(P,t,on2)
