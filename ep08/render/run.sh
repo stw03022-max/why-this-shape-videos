@@ -14,6 +14,9 @@ for K in $1; do
     F5) N=139; $W/v/bin/python -W ignore seat.py x $D 0-$N 14 75;;
     F6b) N=29; $W/v/bin/python -W ignore farm3.py x $D 0-$N 14 75;;
     F6c) N=32; DROP=1 $W/v/bin/python -W ignore mech.py 6 $D 0-$N 10 75;;
+    R3) N=114; $W/v/bin/python -W ignore mech.py 2 $D 0-$N 10 75;;
+    R7) N=157; $W/v/bin/python -W ignore mech.py 6 $D 0-$N 10 75;;
+    R9) N=110; $W/v/bin/python -W ignore mech.py 8 $D 0-$N 10 75;;
     F8b) N=118; $W/v/bin/python -W ignore stand.py 8 $D 0-$N 14 75;;
     F9a) N=58; $W/v/bin/python -W ignore stand.py 9 $D 0-$N 14 75;;
   esac > $W/log_$K.txt 2>&1
