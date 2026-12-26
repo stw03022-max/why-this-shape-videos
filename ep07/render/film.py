@@ -202,7 +202,7 @@ def d3(t):
     if J["s"]>.45 and _v["J"].get(str(f+1),J)["dist"]-J["dist"]>.012:
         for x,y,s in J["wheel"]:
             if -50<x<W+50: o=sparks(o,x,y+.2*s,t,14,1 if x<540 else -1,s/330,int(x))
-    return snow(o,t,500 if t>40 and J["dist"]==0 else 900,4,110,.6)
+    o=snow(o,t,500 if t>40 and J["dist"]==0 else 900,4,110,.6);z=1+.16*ss(t,22.6,24.6) if t<24.27 else 1.;return view(o,z,380,1120) if z>1 else o
 def s6a(t):
     q=t-28.75;v=15.;X=v*q;z=ss(q,.6,2.4);k=82;cx=X+2.9;yr=1320;o=scape(2,640,1.95,1215,330*t,v*k*q,60);o=haze(o,1040,220,.45);o=track(o,yr,k);o=dloco(o,X,cx,k,yr,X,dy=rock(t,1.3));o=smoke(o,540+(7.75-2.9)*k,yr-4.95*k,t,900,1.2,26,al=.62,life=1.0);o=snow(o,t,1500,6,170);return view(o,1.04+.34*z,600,1240,rock(t,1.),rock(t+.3,1.4))
 @once
