@@ -6,12 +6,12 @@ for k,m in ORD: at[k]=n;n+=m
 HT=[2.02,2.86,3.68];json.dump(dict(NF=n,at=at,hits=HT,endhit=.30),open(HERE+"/edl.json","w"))
 if len(sys.argv)<2: print(n,n/24,{k:round(v/24,2) for k,v in at.items()});sys.exit()
 src,out=sys.argv[1:3];W=int(sys.argv[3]) if len(sys.argv)>3 else 1080;H=W*16//9;A,B=(map(int,sys.argv[4].split("-")) if len(sys.argv)>4 else (0,n))
-os.chdir(HERE+"/..");sys.path.insert(0,".");import shot9 as S;S.load()
+os.chdir(HERE+"/..");sys.path.insert(0,".");import shot9 as S;S.load();S.bgs()
 def nine(t):
     if t<1.80: return S.frame(int(107+t*24),False)
     if t<2.60: return S.ride(t-1.80,HT[0]-1.80,(.30+(0 if t<HT[0] else (t-HT[0])*1.5),1480,400),1.7).clip(0,255).astype("u1")
     if t<3.42: return S.ride(t-2.60,HT[1]-2.60,(.75+(0 if t<HT[1] else (t-HT[1])*2.6),1420,255),3.0).clip(0,255).astype("u1")
-    return S.ride(t-3.42,HT[2]-3.42,(.28+(0 if t<HT[2] else (t-HT[2])*2.2),1640,620),2.4).clip(0,255).astype("u1")
+    return S.ride(t-3.42,HT[2]-3.42,(.28+(0 if t<HT[2] else (t-HT[2])*2.4-.24*S.ss(t,HT[2],HT[2]+.25)),1640,620),2.4).clip(0,255).astype("u1")
 def get(k,i):
     if k=="hook": return S.frame(i,False)
     if k=="9": return nine(i/24)
