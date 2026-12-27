@@ -12,18 +12,24 @@ def init():
             f,(x,z),w,a,b=R[g[:-1] if g not in R else g];px=max(a,b)/w
             if n: m,al=cut(n,g)
             else: q=cv2.imread(f"g/{g}.png",-1).astype("f4");m,al=q[...,:3]*.85,q[...,3]/255
+            if k=='stmod':
+                Q=np.ones(al.shape,'u1');Q[500:545,290:327]=0;cv2.fillPoly(Q,[((np.array([(1140,478),(1285,478),(1295,503),(1230,550),(1140,602)])-[847,0])/2.76+[204,409]).astype('i4')],0);al=al*Q
+            if k=='siski': al[580:608,335:446]=0
+            if k=='simod': al[584:602,340:425]=0
             P[k]=(grade(m,1.04,1.06,(-3,0,4)),al,px*m.shape[1]/a,m.shape[1]/2-x*px,m.shape[0]/2+z*px*math.cos(math.radians(4)))
-        for k,s,h in(("si2","siski",62),("si3","siski",100),("si4","siski",22),("tow2","tow",62),("tow3","tow",105),("tow4","tow",20)): m,a=hue(*P[s][:2],h);P[k]=(m,a)+P[s][2:]
-        m,a,px,ox,oy=P["bust"];h=np.zeros(a.shape,"f4");cv2.fillPoly(h,[(np.array([(240,165),(262,145),(310,130),(360,137),(388,165),(398,215),(405,240),(450,275),(490,315),(515,370),(545,420),(553,490),(545,540),(515,490),(470,455),(400,443),(300,465),(260,505),(240,560),(205,590),(185,540),(178,470),(200,420),(205,370),(235,300),(250,245),(238,210)])/2+[250,0]).astype("i4")],1);P["hat"]=(m,cv2.GaussianBlur(h,(0,0),1),px,432.,180.);P["clean"]=1
+        for k,s,h in(("si2","siski",62),("si3","siski",100),("si4","siski",22),("tow2","tow",62),("tow3","tow",105),("tow4","tow",20)): m,a=hue(*P[s][:2],h);m=(m*.40+m.mean(2,keepdims=True)*.60)*.80 if 30<h<90 else m;P[k]=(m,a)+P[s][2:]
+        m,a,px,ox,oy=P["bust"];h=np.zeros(a.shape,"f4");cv2.fillPoly(h,[(np.array([(350,75),(362,64),(385,61),(410,66),(422,85),(425,110),(448,126),(470,150),(485,178),(493,200),(498,232),(470,227),(445,212),(415,207),(385,213),(355,231),(322,236),(322,215),(328,190),(335,165),(345,130),(352,110)])*1.0575).astype("i4")],1);h=h*(a>.4);P["hat"]=(m,cv2.GaussianBlur(h,(0,0),1),px,433.,180.);P["clean"]=1
     for k,z in(("mount",(640,1536,3)),("snow",(1024,1024,3)),("boss",(1216,832,3)),("glove",(1216,832,3)),("desk",(1216,832,3)),("stack",(1216,832,3))):
         q=cv2.imread(f"o/{k}.png");IM[k]=q.astype("f4") if q is not None else np.full(z,150,"f4")
-    IM["mount"]=grade(IM["mount"],1.05,1.05);IM["snow"]=grade(IM["snow"],1.0,1.0);IM["draw"]=drawing()
+    IM["mount"]=grade(IM["mount"],1.05,1.05);IM["snow"]=grade(IM["snow"],1.24,.95).clip(0,250);b=IM["boss"];IM["boss"]=np.vstack([cv2.GaussianBlur(b[:130][::-1],(0,0),3),b]);q=IM["stack"];e_=cv2.GaussianBlur(cv2.resize(q[:,:60],(490,1216),interpolation=cv2.INTER_CUBIC),(0,0),2)*1.;f_=np.clip((np.arange(60)/59.),0,1)[None,:,None];IM["stack"]=np.hstack([e_[:,:430],e_[:,430:]*(1-f_)+q[:,:60]*f_,q[:,60:]*1.]).astype(q.dtype);IM["draw"]=drawing()
 def street(cam): return S.back(cam)
 def snow(cam,far=.05,hz=.34,z0=None):
-    cx,cg,Z=cam;y0=int(cg-hz*Z);o=np.zeros((H,W,3),"f4");w=IM["mount"];s=max((max(y0,1)+20)/600,1.6);L=w.shape[1];n=max(1,min(H,y0));xs=((np.arange(W,dtype="f4")-W/2)/s+cx*Z*far/s+L*.5);xs=np.clip(np.abs(((xs+L)%(2*L))-L),0,L-1.01);ys=np.clip(610-(y0-np.arange(n,dtype="f4"))/s,0,638)
+    cx,cg,Z=cam;y0=int(cg-hz*Z);o=np.zeros((H,W,3),"f4");w=IM["mount"];s=max((max(y0,1)+20)/600,1.6);L=w.shape[1];n=max(1,min(H,y0));xs=((np.arange(W,dtype="f4")-W/2)/s+cx*Z*far/s+L*.70);xs=np.clip(np.abs(((xs+L)%(2*L))-L),0,L-1.01);ys=np.clip(610-(y0-np.arange(n,dtype="f4"))/s,0,638)
     o[:n]=cv2.remap(w,np.repeat(xs[None],n,0),np.repeat(ys[:,None],W,1),cv2.INTER_CUBIC)
     if y0<H:
-        r=IM["snow"];q=np.arange(H-max(0,y0),dtype="f4")+max(0,-y0);d=1/(.16+q/(1.25*Z));X=(np.arange(W,dtype="f4")-W/2)[None]*d[:,None]*430/Z*.84+cx*344+500;Y=(d*430)[:,None]*1.2+0*X;m=lambda v:np.abs(v%2046-1023).astype("f4");g=cv2.remap(r,m(X),m(Y),cv2.INTER_AREA);e=np.clip(q/(.10*Z),0,1)[:,None,None];base=o[max(0,y0)-1:max(0,y0)]*1. if y0>0 else g[:1];o[max(0,y0):]=base*(1-e)+g*e if y0>0 else g
+        r=IM["snow"];q=np.arange(H-max(0,y0),dtype="f4")+max(0,-y0);d=1/(.16+q/(1.25*Z));X=(np.arange(W,dtype="f4")-W/2)[None]*d[:,None]*430/Z*.84+cx*344+500;Y=(d*430)[:,None]*1.2+0*X;m=lambda v:np.abs(v%2046-1023).astype("f4");g=cv2.remap(r,m(X),m(Y),cv2.INTER_AREA);e=np.clip(q/(.10*Z),0,1)[:,None,None];o[max(0,y0):]=np.array([236,230,226.],'f4')*(1-e)+g*e
+        if y0>90:      # 숲 아래 눈 둔덕
+            xx=((np.arange(W)-W/2)+cx*Z*.4)*300/Z+540;hh=(26+13*np.sin(xx*.011)+9*np.sin(xx*.027+1)+5*np.sin(xx*.061))*Z/300;yy=np.arange(y0-90,y0+1)[:,None];k=np.clip((yy-(y0-hh[None]))/7+.5,0,1)[...,None].astype('f4');o[y0-90:y0+1]=o[y0-90:y0+1]*(1-k)+np.array([236,230,226.],'f4')*k
     return o
 rr=np.random.default_rng(2);FL=[(rr.uniform(0,1),rr.uniform(0,1),rr.uniform(.4,1.4),rr.uniform(0,6)) for _ in range(90)]
 def flakes(o,t,v=0.,k=1.):
@@ -94,9 +100,9 @@ def s2(t,u,D):       # 지금도 겨울마다 타는 → 눈 덮인 산으로
 def s3(t,u,D):       # 밧줄 붙잡고 끌려 올라감 / 해진 장갑
     c=TT[3][2]-.10 if len(TT[3])>2 else D*.56
     if u<c:
-        z=ss(u,0,c);Z=mx(430,330,z);v=2.6;cam=(v*u+mx(.1,.5,z),1330,Z);o=snow(cam);rz=1.10
+        z=ss(u,0,c);Z=mx(400,215,ss(u,.3,c-.4));v=2.6;cam=(v*u+mx(.1,.15,z),1330,Z);o=snow(cam);rz=1.10
         for i,p in((-2,"tow3"),(-1,"tow2"),(1,"tow4"),(2,"tow3"),(0,"tow")):
-            j=.030*math.sin(u*23)+.02*math.sin(u*37);x=v*u+i*2.25;o=shade(o,x+.1,.9,cam,.30,.06);o=line(o,(0,cam[1]-(1.07+.02+j*.5)*Z),(W,cam[1]-(1.07+.02+j*.5)*Z),(82,122,160),.034*Z) if i==-2 else o;o=thing(o,p,x,.02+j*.5,cam);o=dust2(o,x-.7,u+i*.37,cam)
+            j=.030*math.sin(u*23)+.02*math.sin(u*37);x=v*u+i*1.95;o=shade(o,x+.1,.9,cam,.30,.06);o=line(o,(0,cam[1]-(1.07+.02+j*.5)*Z),(W,cam[1]-(1.07+.02+j*.5)*Z),(82,122,160),.034*Z) if i==-2 else o;o=thing(o,p,x,.02+j*.5,cam);o=dust2(o,x-.7,u+i*.37,cam)
         return flakes(tilt(o,11),u,.8)
     q=u-c;L=D-c;k=q/max(.1,L);sh=(1-.3*k);o=fit(IM["glove"],1.06+.16*k,.5,.45,5*math.sin(q*61)*sh,7*math.sin(q*47)*sh)
     g=np.random.default_rng(9);im=o.copy()
@@ -111,17 +117,19 @@ def dust2(o,x,t,cam):    # 눈가루
 def s4(t,u,D):       # 그림 / 비웃는 상사 / 무표정
     c=TT[4][2]-.05 if len(TT[4])>2 else D*.42;e=mx(c,D,.60)
     if u<c: k=ss(u,0,.35);z=u/c;o=fit(IM["desk"],1.15+.05*z)*.85;return paper(o,W/2+20,mx(2700,1120,k),1.10+.10*z,-.05+.03*z)
-    if u<e: k=(u-c)/(e-c);j=abs(math.sin(u*17));return fit(IM["boss"],1.10+.22*ss(k),.5,.25,3*math.sin(u*40),9*j)
-    q=u-e;j=abs(math.sin(u*17));o=cv2.GaussianBlur(fit(IM["boss"],1.30,.62,.22,3*math.sin(u*40),9*j),(0,0),5);return bust(o,W*.33,2130+30*q,1330+60*q)
+    if u<e: k=(u-c)/(e-c);j=abs(math.sin(u*17));return fit(IM["boss"],1.85+.17*ss(k),.57,0,3*math.sin(u*40),9*j)
+    q=u-e;j=abs(math.sin(u*17));o=cv2.GaussianBlur(fit(IM["boss"],1.5,1,0,3*math.sin(u*40),9*j),(0,0),5);return bust(o,W*.72,2330+30*q,1300+60*q)
 def s5(t,u,D):       # 서류 사이에 몰래
-    IMs=IM["stack"];k=ss(u,.55,1.9);z=1.10+.06*u/D;o=fit(IMs,z);xe,ye=EDGE(z);x=mx(-520,xe+330,k)+(6*math.sin(u*31) if .5<u<1.9 else 0);y=ye+4*math.sin(u*11)
-    # 종이(옆에서 비스듬히): 더미 왼쪽 가장자리를 넘은 부분은 가려진다
-    m=o.copy();d=IM["draw"];h0=150;w0=640;p0=np.float32([[0,0],[800,0],[800,1100],[0,1100]]);p1=np.float32([[x-w0+70,y-h0/2],[x,y-h0*.32],[x,y+h0*.34],[x-w0,y+h0*.62]]);M=cv2.getPerspectiveTransform(p0,p1);a=cv2.warpPerspective(np.ones(d.shape[:2],"f4"),M,(W,H));q=cv2.warpPerspective(d,M,(W,H),flags=cv2.INTER_AREA);a[:,int(xe):]=0;a=a[...,None];s=np.roll(a,14,0)*.4;m=m*(1-s*(1-a));m=m*(1-a)+q*a*.95
-    if k<1 or u<2.5: hx=x-w0*.55-900*ss(u,2.05,2.5);m0,a0,px,ox,oy=P["hand"];m=put(m,m0,a0,hx,y+6,760/px,-.02,ox,oy)
-    r=ss(u,2.15,2.55)
-    if r>0: m=bust(m,W*.52+6*math.sin(u*3),mx(3500,2560,r),1500,.0)
+    IMs=IM["stack"];k=ss(u,-.25,1.95);h,w=IMs.shape[:2];sc=H/h*1.06;ox=350;oy=(h*sc-H)*.6;o=cv2.warpAffine(IMs,np.float32([[sc,0,-ox],[0,sc,-oy]]),(W,H),flags=cv2.INTER_CUBIC)*1.12;ye=.535*h*sc-oy;xe=(430+132)*sc-ox
+    x=mx(-160,xe+560,k)+(5*math.sin(u*31) if .1<u<1.95 else 0);y=ye+4*math.sin(u*11);d=IM["draw"].transpose(1,0,2)[:,::-1];hh,ww=d.shape[:2];w0=720;h0=250
+    p1=np.float32([[x-w0+110,y-h0*.5],[x,y-h0*.42],[x-40,y+h0*.42],[x-w0,y+h0*.5]]);M=cv2.getPerspectiveTransform(np.float32([[0,0],[ww,0],[ww,hh],[0,hh]]),p1);a=cv2.warpPerspective(np.ones((hh,ww),"f4"),M,(W,H),flags=cv2.INTER_LINEAR);q=cv2.warpPerspective(d,M,(W,H),flags=cv2.INTER_AREA)
+    ys=np.arange(H);ed=np.convolve(np.pad(np.array([(lambda z:z[0] if len(z) else W)(np.nonzero(r_>95)[0]) for r_ in cv2.GaussianBlur(o,(0,0),2)[:,:,1]*(np.arange(W)>420)],'f4'),2,'edge'),np.ones(5)/5,'valid')+3;a=a*np.clip((ed[:,None]-np.arange(W)[None])/3+.5,0,1).astype("f4");m=o
+    s_=np.roll(np.roll(a,26,0),-8,1);s_=cv2.GaussianBlur(s_,(0,0),12)[...,None]*.55;m=m*(1-s_);a=cv2.GaussianBlur(a,(0,0),.8)[...,None];m=m*(1-a)+q*a*.92
+    hx=x-w0+150-1000*ss(u,2.0,2.4)
+    if hx>-300: m0,a0,px,ox_,oy_=P["hand"];m=put(m,m0,a0,hx,y+30,900/px,-.03,ox_,oy_)
+    r=ss(u,2.2,2.6)-ss(u,3.75,4.05)*.0
+    if r>0: m=bust(m,W*.30+5*math.sin(u*3),mx(3600,2480,r),1500,.0)
     return m
-EDGE=lambda z:(W*.24,H*.50)
 def s6(t,u,D):       # 통과 도장 / 지나가 버리는 의자 / 모두 멈춤
     C=TT[6][2:] if len(TT[6])>2 else [1.7,5.0];c1,c2=C[0]-.08,C[1]-.05
     if u<c1: k=u-.55;o=fit(IM["desk"],1.15)*.85;j=10*math.exp(-9*k)*math.sin(k*60) if k>0 else 0;return paper(o,W/2+20+j,1100+j,1.16+.02*u,-.04,1 if k>0 else 0)
@@ -129,27 +137,27 @@ def s6(t,u,D):       # 통과 도장 / 지나가 버리는 의자 / 모두 멈�
         q=u-c1;Z=330;cam=(.45,1420,Z);v=2.0;o=snow(cam);h=.60;o=put(o,*P["tower"][:2],W/2+(1.9-cam[0])*Z,cam[1],Z/P["tower"][2]*(h+CABZ)/3.62,0,*P["tower"][3:5]);o=cable(o,h+CABZ,cam);o=shade(o,.35,.9,cam,.3,.05);o=thing(o,"stski",.35,0,cam,.02*math.sin(q*7))
         for i in range(-6,3): o=seat(o,None,v*q+i*2.35+.2,h,cam,.03*math.sin(q*3+i))
         return flakes(o,u)
-    q=u-c2;st=TT[6][4]-c2 if len(TT[6])>4 else (D-c2)*.55;v=1.5;off=v*q if q<st else v*st+.0;f=lambda i:.03*math.sin(q*2.2+i*1.7) if q<st else .20*math.exp(-1.3*(q-st))*math.sin((q-st)*5.4+i*.12);Z=mx(205,232,ss(q,0,D-c2));cam=(.2,1430,Z);o=liftline(q,cam,off-1.6,["si3","siski","si2","si4","siski","si3","si2","siski","si4"],(-1.7,2.6),.95,f);return flakes(tilt(o,8,1.16),u)
+    q=u-c2;st=TT[6][4]-c2 if len(TT[6])>4 else (D-c2)*.55;v=1.5;off=v*q if q<st else v*st+.0;f=lambda i:.03*math.sin(q*2.2+i*1.7) if q<st else .20*math.exp(-1.3*(q-st))*math.sin((q-st)*5.4+i*.12);Z=mx(215,170,ss(q,0,D-c2));cam=(.2,1430,Z);o=liftline(q,cam,off-1.6,["si4","si2","si3","siski","si2","si4","siski","si3","si2","siski","si4"],(-4.6,-.9,2.8),.95,f);return flakes(tilt(o,8,1.16),u)
 def s7(t,u,D):       # 뒤에서 와서 떠 간다
-    tc=2.66;v=1.75;q=u-tc;Z=mx(400,430,ss(u,0,tc));xc=-.20+v*q;cam=(.25 if q<0 else .25+v*q*.75,1450,Z);h=.60+(0 if q<0 else .10*ss(q,0,.5)+.28*max(0,q-.3));sw=0 if q<0 else -.18*math.exp(-2.2*q)*math.sin(q*6.2);o=snow(cam)
+    tc=2.66;v=1.15;q=u-tc;Z=mx(250,440,ss(u,.5,tc));xc=-.20+v*q;cam=(mx(-.75,.15,ss(u,.3,tc)) if q<0 else .15+v*q*.75,1450,Z);h=.60+(0 if q<0 else .10*ss(q,0,.5)+.28*max(0,q-.3));sw=0 if q<0 else -.18*math.exp(-2.2*q)*math.sin(q*6.2);o=snow(cam)
     o=cable(o,3.55+(h-.60)*.9,cam)
     if q<0: o=seat(o,None,xc,h,cam);o=shade(o,.1,.9,cam,.3,.05);o=thing(o,"stski",0,0,cam,.015*math.sin(u*9));cx,cg,Z=cam;x=W/2+(xc-cx)*Z;o=arrow(o,(x-.95*Z,cg-.62*Z),(x-.38*Z,cg-.62*Z),24) if q<-.1 else o
-    elif q<.5: o=seat(o,"fly",xc,h,cam,sw,-.20+.3*q/.5,.03,.10+.22*math.sin(math.pi*q/.5))
-    else: o=seat(o,"siski",xc,h,cam,sw)
+    else: o=seat(o,"siski",xc,h,cam,sw,-.34*math.exp(-5*q),0,-.03+.22*math.exp(-5*q)*abs(math.cos(q*12)))
     return flakes(o,u)
 def s8(t,u,D):       # 속도 시험: 느리게 / 빠르게 / 여름 / 직접
-    c=TT[8][2] if len(TT[8])>2 else D*.42;c3=TT[8][3] if len(TT[8])>3 else D*.68;a=c*.5
+    c=TT[8][2] if len(TT[8])>2 else D*.42;c3=TT[8][3] if len(TT[8])>3 else D*.68;a=c*.45
     if u<a:          # 너무 느림: 밀리기만 함
         v=.75;tc=.45;q=u-tc;xc=-.20+v*q;x0=0 if q<0 else v*q;cam=(.35,1480,400);o=street(cam);o=shade(o,xc+.75,2.5,cam,.5,.13);o=thing(o,"truck",xc-.05,.012*math.sin(t*19),cam)
         for w in(-.75,2.35): o=thing(o,"wheel",xc-.05+w,.41,cam,xc/.40)
         o=seat(o,None,xc,.60,cam,-.05*ss(q,0,.5));o=shade(o,x0,.3,cam,.55,.05);o=thing(o,"stand",x0,0,cam,-.05*ss(q,0,.3)+.05*math.sin(q*9)*(q>0));return label(o,"너무 느리면, 밀리기만",W/2,470,56)
     if u<c-.06:      # 너무 빠름: 화면 밖으로
-        q0=u-a;tc=.38;v=7.5;q=q0-tc;xc=-.20+v*q;cam=(.35,1480,330);o=street(cam);o=shade(o,xc+.75,2.5,cam,.5,.13);o=thing(o,"truck",xc-.05,.02*math.sin(t*23),cam,blur=v/24*cam[2]*.5)
+        q0=u-a;tc=.30;v=7.5;q=q0-tc;xc=-.20+v*q;cam=(.35,1480,330);o=street(cam);o=shade(o,xc+.75,2.5,cam,.5,.13);o=thing(o,"truck",xc-.05,.02*math.sin(t*23),cam,blur=v/24*cam[2]*.5)
         for w in(-.75,2.35): o=thing(o,"wheel",xc-.05+w,.41,cam,xc/.40,blur=v/24*cam[2]*.5)
         if q<0: o=seat(o,None,xc,.60,cam);o=thing(o,"stand",0,0,cam)
         else: o=seat(o,"fly",xc,.75+.4*min(q,1),cam,-.55*ss(q,0,.2),-.3,.03,.3);o=dust(dust(o,0,q,cam,2.),.6,q*.9,cam,2.)
-        if q>.02:       # 모자만 남아 떨어진다
-            m,al,px,ox,oy=P["hat"];w=q-.02;zz=max(.09,1.75+1.1*w-4.9*w*w);o=thing(o,"hat",.32+.35*min(w,.75),zz,cam,-5*min(w,.72));o=shade(o,.32+.35*min(w,.75),.16,cam,.35,.03) if zz<.3 else o
+        if q>.37:       # 사람이 나간 뒤 모자만 되돌아와 툭 떨어진다
+            m,al,px,ox,oy=P["hat"];w=(q-.37)/.38;k=min(w,1);b=max(0,w-1);x=2.05-1.55*k-.10*ss(b,0,.5);zz=.13+(1.25*(1-k)+1.5*k*(1-k)) if w<1 else .13+.13*abs(math.sin(min(b,.5)*2*math.pi))*(b<.5);n=2*math.pi*(1-k)*1.0
+            o=shade(o,x,.24,cam,.45,.04) if zz<.6 else o;o=put(o,m,al,W/2+(x-cam[0])*cam[2],cam[1]-zz*cam[2],1.7*cam[2]/px,n,ox,oy)
         return label(o,"너무 빠르면…",W/2,470,56)
     if u<c3-.05:     # 한여름 땡볕
         q=u-c;Z=1500+60*q;o=cv2.GaussianBlur(street((.8,1900,700)),(0,0),8);o=o*1.06+np.array([0,10,22.]);y,x=np.mgrid[0:H,0:W].astype("f4");l=np.exp(-(((x-930)**2+(y-120)**2)/(2*(330+20*math.sin(q*5))**2)))[...,None];o=o*(1-l*.8)+np.array([190,240,255.])*l*.95;o=bust(o,W/2-60,2085,Z,.01*math.sin(q*3));return sweat(o,q,Z)
@@ -167,7 +175,7 @@ def s9(t,u,D):       # 빨리 걷는 정도
 def s10(t,u,D):      # 지금 스키장: 무릎 뒤를 툭 / 모두 함께
     c=TT[10][2]-.08 if len(TT[10])>2 else D*.52;tc=3.02;v=1.7
     if u<c:
-        q=u-tc;z=ss(u,.2,tc-.1)*(1-ss(q,-.02,.22));Z=mx(420,900,z);xc=-.20+v*q;cam=(mx(.2,.02,z)+(0 if q<0 else v*q*.8),mx(1450,1700,z),Z);h=.60+(0 if q<0 else .30*max(0,q-.2));o=snow(cam);o=cable(o,3.55+(h-.6),cam);sw=0 if q<0 else -.15*math.exp(-2.5*q)*math.sin(q*6.5)
+        q=u-tc;z=ss(u,.2,tc-.1)*(1-ss(q,-.02,.22));Z=mx(420,640,z);xc=-.20+v*q;cam=(mx(.2,.02,z)+(0 if q<0 else v*q*.8),mx(1450,1600,z),Z);h=.60+(0 if q<0 else .30*max(0,q-.2));o=snow(cam);o=cable(o,3.55+(h-.6),cam);sw=0 if q<0 else -.15*math.exp(-2.5*q)*math.sin(q*6.5)
         if q<0: o=seat(o,None,xc,h,cam);o=shade(o,.1,.9,cam,.3,.05);o=thing(o,"stmod",0,0,cam)
         else: o=seat(o,"simod",xc,h,cam,sw,-.25*math.exp(-6*q),0,-.03+.18*math.exp(-5*q)*abs(math.cos(q*12)))
         return flakes(o,u)

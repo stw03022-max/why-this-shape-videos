@@ -116,14 +116,14 @@ def sound(out):
         s=c+.12+.185*k
         if s<B[5]-.1: q=T_(.13);put(sum(np.sin(2*np.pi*(155-6*(k%5))*h*q)*z for h,z in((1,1),(2,.6),(3,.5),(5,.25)))*np.hanning(len(q)),s,.10);put(N(bp(nz(len(q)),500,1800))*np.hanning(len(q)),s,.07)
     # 6 몰래
-    a=B[5];[wood(a+.12+.30*k,.10,520-60*(k%2)) for k in range(7)];scrape(a+.55,a+1.95,.13);puff(a+1.95,.2,500,3500,22,.2);boing(a+2.3,.14,240,.45);bell(a+2.75,.05,659,1.0)
+    a=B[5];[wood(a+.12+.30*k,.10,520-60*(k%2)) for k in range(7)];scrape(a+.1,a+1.95,.13);puff(a+1.95,.2,500,3500,22,.2);boing(a+2.3,.14,240,.45);bell(a+2.75,.05,659,1.0)
     # 7 통과, 지나가는 의자, 모두 멈춤
     a=B[6];C=[x+.12 for x in TT[6][2:]];thud(a+.55,1.3);wood(a+.55,.4,190);swell(a+C[0]-.3,a+C[0]-.05,300,2600,.12);wind(a+C[0]-.1,B[7],250,900,.08)
     [swell(a+C[0]+.1+1.17*k,a+C[0]+.75+1.17*k,180,1300,.16,1.2) for k in range(2)];st=a+C[2]+.0;creak(a+C[1]+.1,.06,150,.8);screech(st-.12,st+.45,.16,820);clamp(st+.02,.8);[creak(st+.35+.55*k,.10,110+15*k,.5) for k in range(4)]
     # 8 떠 간다
     a=B[7];wind(a,B[8],250,900,.08);swell(a+1.2,a+2.66,150,1200,.22,1.8);bonk(a+2.66,.85);creak(a+3.3,.07,150,.4)
     # 9 시험
-    a=B[8];h=TT[8][2]+.12;cicada(a,B[10],.05);engine(a,a+h/2,.12,18);thud(a+.45,.45);scrape(a+.5,a+h/2,.10);engine(a+h/2,a+h,.24,46,.6);swell(a+h/2,a+h/2+.36,300,3500,.26,1.6);bonk(a+h/2+.38,1.1);swell(a+h/2+.40,a+h/2+.75,900,4200,.16,.4);thud(a+h-.42,.35)
+    a=B[8];h=TT[8][2]+.12;cicada(a,B[10],.05);engine(a,a+h*.45,.12,18);thud(a+.45,.45);scrape(a+.5,a+h*.45,.10);engine(a+h*.45,a+h,.24,46,.6);swell(a+h*.45,a+h*.45+.30,300,3500,.26,1.6);bonk(a+h*.45+.30,1.1);swell(a+h*.45+.32,a+h*.45+.67,900,4200,.16,.4);thud(a+h*.45+.30+.73,.40)
     c=a+TT[8][3]+.12;[put(np.sin(2*np.pi*np.cumsum(np.linspace(900,1500,len(T_(.07))))/SR)*np.hanning(len(T_(.07))),a+h+.35+.62*k,.06) for k in range(3)];engine(c-.05,B[9],.15);bonk(c+.37,1.)
     # 10 걷기
     a=B[9];engine(a,B[10],.13,24);steps(a+.05,B[10]-.1,.20,3.9)
