@@ -27,7 +27,7 @@ for p_,e_,s_,col in(((-2.5,3.6,6),130,1.2,(1,.93,.84)),((3,-2,6),260,1.6,(.95,.9
     l=bpy.data.lights.new("a","AREA");l.energy=e_;l.size=s_;l.color=col;o=bpy.data.objects.new("a",l);sc.collection.objects.link(o);o.location=p_;o.rotation_euler=(V((0,1.,3.1))-V(p_)).to_track_quat("-Z","Y").to_euler()
 T1=1.42;c.lens=34
 def setup(n):
-    t=n/FPS;u=min(1,max(0,(t-1.05)/(T1-1.05)))**2;q=max(0,t-T1);WE.location=(0,BY+.03+.10*(1-u),BB+.535+1.9*(1-u)+.035*abs(math.sin(q*17))*math.exp(-q*9));[setattr(o,'hide_render',t<1.03) for o in WE.children]
+    t=n/FPS;u=min(1,max(0,(t-1.05)/(T1-1.05)))**2;q=max(0,t-T1);WE.location=(0,BY+.03+.10*(1-u),BB+.535+1.9*(1-u)+.035*abs(math.sin(q*17))*math.exp(-q*9));lf=min(1,max(0,(t-6.02)/.46));lf=lf*lf*(1.6-.6*lf);WE.location=(0,WE.location.y+.06*min(1,lf*8),WE.location.z+1.95*lf);[setattr(o,'hide_render',t<1.03 or t>6.49) for o in WE.children]
     k=ss(t,1.8,4.4);p=V((.0,3.75,3.62)).lerp(V((0,4.30,3.78)),k);l=V((0,.2,3.30)).lerp(V((0,.2,3.16)),k);s=math.exp(-q*8)*(q>0);p=p+V((0,0,.02*s*math.cos(q*80)))
     for i,(e,b) in enumerate(HD):
         a=ss(t,2.0+.12*i,2.6+.12*i);w_=math.sin((t-2.0)*2.6+i*1.9);tilt=a*(.26*w_);e.rotation_euler=(.05*math.sin(t*2+i),tilt,0);e.location=b+V((a*.10*w_,0,.012*math.sin(t*3.1+i*2)+a*.05*max(0,math.sin((t-2.4)*2.2+i))))
