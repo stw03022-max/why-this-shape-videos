@@ -16,11 +16,14 @@ def get(k,i):
     if k=="hook": return S.frame(i,False)
     if k=="9": return nine(i/24)
     if k=="end": t=i/24;return S.ride(t,.30,(.5+(0 if t<.30 else (t-.30)*2.6),1440,330),3.0).clip(0,255).astype("u1")
-    d=HERE+"/fr" if k=="12" else f"{src}/{k}"
-    for j in range(i,-1,-1):
-        p=f"{d}/{j:04d}.png"
-        if os.path.exists(p): return cv2.imread(p)
-    return np.zeros((H,W,3),"u1")
+    if k!="12":
+        for f in sorted(glob.glob(f"{HERE}/pt/{k}_*.mp4"),reverse=True):      # 나눠 뽑은 조각: 이름 뒤 숫자가 첫 장
+            st=int(f[-8:-4])
+            if i>=st:
+                if VC.get("f")!=(f,i-1): VC["c"]=cv2.VideoCapture(f);VC["c"].set(cv2.CAP_PROP_POS_FRAMES,i-st)
+                ok,q=VC["c"].read();VC["f"]=(f,i);assert ok,(f,i);return q
+    p=(HERE+"/fr" if k=="12" else f"{src}/{k}")+f"/{i:04d}.png";assert os.path.exists(p),p;return cv2.imread(p)
+VC={}
 if __name__=="__main__":
     p=sp.Popen(["ffmpeg","-y","-v","error","-f","rawvideo","-pix_fmt","bgr24","-s",f"{W}x{H}","-r","24","-i","-","-vf","unsharp=5:5:.35,scale=out_color_matrix=bt709","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-c:v","libx264","-crf","13","-preset","veryfast","-pix_fmt","yuv420p",out],stdin=sp.PIPE);m=0
     for k,c in ORD:

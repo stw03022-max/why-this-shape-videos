@@ -98,7 +98,7 @@ def s_7(Q):       # 뒤에서 온 의자가 무릎 뒤에 닿고 → 앉고 → 
     def step(t,f):
         x=-.36+v*(t-T0);z=zu(x) ;seto(u,x,z,.05*math.sin(max(0,t-T0)*5)*math.exp(-max(0,t-T0)*2));rope(lambda q:H+zu(q),-22,9,v*t,.0);k=ss(t,T0,T0+.62);X=0 if t<T0 else mx(0,x+.36-.02,1)
         m.stand(k*1.0,hz=mx(.965,.70,k),look=(.75*(1-ss(t,T0-.35,T0+.1))) if 1 else 0,lean=mx(.10,-.10,k)+.22*math.sin(cl((t-T0)/.35)*pi),sh=(mx(-.14,.10,k)+.35*math.sin(cl((t-T0-.35)/1.6)*2*pi)*ss(t,T0+.3,T0+.6),mx(-.14,.10,k)-.2*math.sin(cl((t-T0-.35)/1.6)*2*pi)*ss(t,T0+.3,T0+.6)));m.at((mx(0,x-.02,k) if t>T0 else 0,0,z),0)
-        a=ss(t,.2,T0+.5);p=V((mx(1.75,2.55,a),mx(2.05,2.75,a),mx(.62,1.05,a)));q=V((mx(-.22,.10,a)+.25*max(0,t-T0),0,mx(.66,1.05,a)+z*.6));look(p,q,mx(40,36,a));dof(p,(-.02,.1,.8),1.6);bk(p,q)
+        a=.87+.13*ss(t,.2,T0+.5);p=V((mx(1.75,2.55,a),mx(2.05,2.75,a),mx(.62,1.05,a)));q=V((mx(-.22,.10,a)+.25*max(0,t-T0),0,mx(.66,1.05,a)+z*.6));look(p,q,mx(40,36,a));dof(p,(-.02,.1,.8),1.6);bk(p,q)
     return step
 def s_8a(Q):      # 너무 빠르면: 모자만 남음
     T0=Q["hit"];light(-128,32);ground();rows(50,81,(-44,-4),(3.2,20),lambda x:0);u=oldchair(1);m=Man(HERO);V1=11.;hh=emp()
@@ -110,7 +110,7 @@ def s_8a(Q):      # 너무 빠르면: 모자만 남음
         if b<0: m.stand(0,look=.0+.9*ss(t,T0-.55,T0-.25),hands=((.36,-.24,1.13),(.36,.24,1.13)));m.at((0,0,0));hh.location=(0,0,-9);[setattr(q,"location",(0,0,-9)) for q in pl]
         else:
             k=ss(b,0,.12);m.stand(max(.5,k),hz=.72,hat=False,lean=-.35,th=(1.75,1.55),sh=(1.0,1.25),hands=((.30,-.55,1.55),(.30,.55,1.60)),poles=False);m.at((x-.02+.05,0,.06))
-            z=1.80+1.35*b-2.0*b*b if b<.62 else 1.80+1.35*.62-2*.62**2-1.6*(b-.62);hh.location=(-.02+.10*b,0,max(.12,z));hh.rotation_euler=(.4*math.sin(b*7),b*2.6*(b<9),b*5)
+            z=1.80+1.35*b-2.0*b*b if b<.62 else 1.80+1.35*.62-2*.62**2-1.6*(b-.62);hh.location=(-.02+.10*b,0,max(.12,z));hh.rotation_euler=(.42*math.sin(b*8),.30*math.sin(b*6+.6),b*3)
             for q,s in zip(pl,(-1,1)): a=ss(b,.25,.95);q.location=(.40,s*.27,1.0-.55*a*a);q.rotation_euler=(-s*1.25*a*a,.15*a,0)
         p=V((mx(4.5,3.8,ss(t,0,1.9)),-1.55,1.30));q=V((-.1,.02,1.36));look(p,q,37);dof(p,(0,0,1.3),2.2);bk(p,q)
     return step

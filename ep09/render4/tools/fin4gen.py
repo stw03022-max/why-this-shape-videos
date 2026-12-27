@@ -20,7 +20,7 @@ CAP=[[("이 사람은 *지금*",0),("트럭에 매달린 *의자*에",q(0,"트�
 s=s[:a]+CAP+s[b:]
 s=s.replace('TT=json.load(open("times.json"));NF=int((TT[10][1]+1.0)*24);DUR=NF/FPS','TT=[r[1:] for r in json.load(open("times.json"))]').replace("if i<10 else DUR-.10","if i<12 else TT[12][1]+.25").replace("range(11)","range(13)")
 a=s.index("SM=[(");s=s[:a]+'''SM=[(0,2.2,"1936년 여름, 미국 (재연)")]
-LB=[(G["8a"]+.1,G["8b"]-.04,"너무 빠르면",540,1500),(G["8b"]+.05,G["9"]-.04,"너무 느리면",540,1500),(G["10"]+.35,G["11"]-.04,"빨리 걷기",250,1530),(G["10"]+.35,G["11"]-.04,"뛰기",850,1530),(G["10"]+1.15,G["11"]-.04,"시속 6~8km",540,1640)]
+LB=[(G["8a"]+.1,G["8b"]-.04,"너무 빠르면",540,436),(G["8b"]+.05,G["9"]-.04,"너무 느리면",540,436),(G["10"]+.35,G["11"]-.04,"빨리 걷기",205,640),(G["10"]+.35,G["11"]-.04,"뛰기",885,640),(G["10"]+1.15,G["11"]-.04,"의자: 시속 6~8km",540,436)]
 def tag(s,x,y,z=52):
     from PIL import Image,ImageDraw;im=Image.new("RGBA",(W,H));d=ImageDraw.Draw(im);f=fnt(z);w=f.getlength(s);d.rounded_rectangle((x-w/2-26,y-16,x+w/2+26,y+z+20),20,fill=(18,22,32,215));d.text((x-w/2,y),s,font=f,fill=(255,255,255,255));return np.asarray(im).astype("f4")
 '''+s[s.index("def captions"):]
