@@ -91,7 +91,9 @@ def frame(n,caps=True):
         u=t-T4;Z=1500+110*u;hy=2085+9*math.sin(u*9)+60*u;hx=W/2-60;o=cv2.GaussianBlur(back((VT*u*1.4,2085+.5*Z,760)),(0,0),9);C=(0,hy+.60*Z,Z);o=thing(o,"truck",(hx-W/2)/Z-.05+.01*math.sin(u*13),0,C);o=cv2.GaussianBlur(o,(0,0),4);o=thing(o,"chair",(hx-W/2)/Z,.60,C,.015*math.sin(u*4));m,a,px,ox,oy=P["bust"];o=put(o,m,a,hx,hy,Z/px,.015*math.sin(u*4),ox,oy)
     if caps: o=cap(o,t,CAPS)
     return o.clip(0,255).astype("u1")
+def bgs():
+    g_=lambda n,z:cv2.imread(f"o/{n}.png").astype("f4") if os.path.exists(f"o/{n}.png") else np.full(z,170,"f4");BG["sky"]=grade(cv2.imread("o/bgB.png")[:250,430:900].astype("f4"),1.1,1.0);q=np.float32([[0,140],[995,0],[995,380],[0,330]])*1.542;BG["wall"]=cv2.GaussianBlur(cv2.warpPerspective(grade(g_("wall",(640,1536,3)),1.20,1.05,(-2,4,10)),cv2.getPerspectiveTransform(q,np.float32([[0,0],[2400,0],[2400,560],[0,560]])),(2400,560),flags=cv2.INTER_CUBIC),(0,0),1.1);BG["road"]=grade(g_("road",(1024,1024,3)),1.05,.9)
 if __name__=="__main__":
-    load();g_=lambda n,z:cv2.imread(f"o/{n}.png").astype("f4") if os.path.exists(f"o/{n}.png") else np.full(z,170,"f4");BG["sky"]=grade(cv2.imread("o/bgB.png")[:250,430:900].astype("f4"),1.1,1.0);q=np.float32([[0,140],[995,0],[995,380],[0,330]])*1.542;BG["wall"]=cv2.GaussianBlur(cv2.warpPerspective(grade(g_("wall",(640,1536,3)),1.20,1.05,(-2,4,10)),cv2.getPerspectiveTransform(q,np.float32([[0,0],[2400,0],[2400,560],[0,560]])),(2400,560),flags=cv2.INTER_CUBIC),(0,0),1.1);BG["road"]=grade(g_("road",(1024,1024,3)),1.05,.9)
+    load();bgs()
     o=sys.argv[1];os.makedirs(o,exist_ok=True)
     for n in ([int(x) for x in sys.argv[2].split(",")] if len(sys.argv)>2 else range(int(END*FPS))): cv2.imwrite(f"{o}/{n:04d}.png",frame(n))
