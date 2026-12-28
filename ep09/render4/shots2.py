@@ -17,6 +17,8 @@ def s_3(Q):       # 지금의 스키장: 산 아래에서 줄줄이 올라오는
         for i,o in enumerate(I): x=-3.2-i*6.5+2.6*t;o.location=(x,0,SL*x)
         rope(lambda x:H+SL*x,-40,14,2.6*t,0)
         p=V((4.6-.25*t,-3.6,H+SL*4.6-1.0-.1*t));q=V((-5.0,.2,H+SL*-5-1.35));look(p,q,42);dof(p,(-1,0,1),4);bk(p,q,d=110,w=230,dz=-52)
+        if f>=67:                # 뒤 절반: 같은 의자를 바로 앞에서 따라감
+            b=t-67/24;x=-3.2-6.5+2.6*t;z=SL*x;p=V((x+1.9-.32*b,-2.9+.06*b,z+1.62-.05*b));q=V((x+.12,.0,z+1.42));look(p,q,40);dof(p,(x+.2,0,z+1.1),2.8);bk(p,q)
     return step
 def tow(S0,h=1.13): return lambda x:S0*x+h
 def s_4a(Q):      # 움직이는 밧줄을 손으로 붙잡고 끌려 올라감
