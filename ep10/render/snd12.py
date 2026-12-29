@@ -11,7 +11,7 @@ a=np.zeros(N);u=np.zeros(N)
 def at(b,s,x,g): i=int(s*sr);n=min(len(x),N-i);b[i:i+n]+=x[:n]*g
 q=np.arange(int(1.6*sr))/sr
 at(a,REL-.08,bp(nz(int(.5*sr)),300,1400)*np.sin(np.pi*np.linspace(0,1,int(.5*sr)))**2,.028)                        # 휙
-at(a,HIT,np.sin(2*np.pi*(120*q-46*q*q))*np.exp(-q*11),.34);at(a,HIT,bp(nz(len(q)),250,5200)*np.minimum(1,q/.012)*np.exp(-q*4.2),.085);at(a,HIT+.10,bp(nz(len(q)),900,7000)*np.minimum(1,q/.12)*np.exp(-q*3.2),.030)   # 풍덩
+at(a,HIT,np.sin(2*np.pi*(120*q-46*q*q))*np.exp(-q*11),.27);at(a,HIT,bp(nz(len(q)),250,5200)*np.minimum(1,q/.012)*np.exp(-q*4.2),.062);at(a,HIT+.10,bp(nz(len(q)),900,7000)*np.minimum(1,q/.12)*np.exp(-q*3.2),.030)   # 풍덩
 for k in range(26): d=np.arange(int(.05*sr))/sr;f=rng.uniform(700,2300);at(a,HIT+.45+rng.uniform(0,1.)**1.3,np.sin(2*np.pi*(f*d+f*4*d*d))*np.exp(-d*85),.022)       # 물방울
 ir=nz(int(1.1*sr))*np.exp(-np.arange(int(1.1*sr))/sr*5.5);ir/=np.sqrt((ir**2).sum());a+=.42*fftconvolve(a,ir)[:N];a+=bp(nz(N),150,900)*.0035*(1+.4*np.sin(t*4.1))
 lap=bp(nz(N),300,1300)*np.clip(np.sin(2*np.pi*.75*t+1),0,1)**3*.010;a+=lap
