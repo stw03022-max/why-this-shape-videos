@@ -2,7 +2,13 @@
 import re,sys,math
 src=open("rig0.py").read().split('if __name__=="__main__":')[0]
 src=re.sub(r"\n    ball\(f\(\.075,\.022\).*?\n","\n",src);src=src.replace('ball(f(-.03,.185),.045,"hat")','ball(f(-.055,.03),.108,"hat",(.95,.98,1.05))')
-exec(src);FT="shoe"
+src=src.replace('    for y,(kn,an,ang) in zip((-.10,.10),legs):','    face_(f)\n    for y,(kn,an,ang) in zip((-.10,.10),legs):',1)
+exec(src);FT="shoe";EYE=0
+def face_(f):   # 턱·귀·눈썹·눈(감음/뜸)·입
+    g=lambda x,z,y:(f(x,z)[0],y,f(x,z)[2]);ball(f(.040,-.078),.062,"sk",(1.05,.80,.85));ball(g(-.012,-.018,-.098),.027,"sk",(.75,.5,1.15));cap(g(.052,.034,-.084),g(.094,.032,-.052),.0085,"hat")
+    if EYE: ball(g(.080,.006,-.066),.013,"lw",(1.1,.6,.7));ball(g(.086,.006,-.068),.0075,"bl")
+    else: cap(g(.060,.004,-.083),g(.092,.002,-.053),.0055,"bl")
+    cap(g(.070,-.066,-.052),g(.103,-.062,-.012),.0065,"lip")
 COL=dict(doc=dict(sw=(.78,.79,.80),pt=(.10,.10,.12),so=(.05,.05,.06),hat=(.10,.05,.025),bl=(.03,.02,.015)),a=dict(sw=(.05,.085,.15),pt=(.05,.05,.06),so=(.03,.03,.035),hat=(.16,.08,.03),bl=(.02,.02,.02)),b=dict(sw=(.20,.13,.07),pt=(.09,.08,.07),so=(.03,.03,.035),hat=(.45,.44,.42),bl=(.03,.015,.01)))
 def hold(): man((-.10,0,.90),(.06,0,1.38),(.17,0,1.63),[((.10,.50),(.03,.085),0),((-.04,.50),(-.26,.085),0)],[((.22,1.10),(.45,.93)),((.26,1.12),(.49,.97))])
 def rel(): man((-.06,0,.92),(.05,0,1.42),(.15,0,1.68),[((.12,.52),(.05,.085),0),((-.02,.50),(-.24,.085),0)],[((.32,1.30),(.62,1.42)),((.34,1.26),(.65,1.34))])
@@ -19,5 +25,5 @@ def pump(): # 물가에 쪼그려 앉아 주머니를 누름
     man((-.20,0,.34),(.05,0,.82),(.17,0,1.08),[((.24,.50),(.06,.085),0),((.20,.42),(-.08,.085),0)],[((.24,.60),(.46,.66)),((.28,.60),(.50,.70))]);ball((.56,0,.66),.105,"bl",(.95,.9,1.25));cap((.58,0,.55),(.62,0,.36),.02,"bl")
 S=dict(ha=(hold,"a",(.08,.88),2.0,896,896),hb=(hold,"b",(.08,.88),2.0,896,896),ra=(rel,"a",(.12,.90),2.0,896,896),rb=(rel,"b",(.12,.90),2.0,896,896),slp=(slp,"doc",(-.08,.90),2.05,832,1152),fly=(fly,"doc",(-.14,.90),2.05,832,1152),bust=(bust,"doc",(.10,1.50),.95,896,896),pump=(pump,"a",(.15,.60),1.45,896,896))
 for n in sys.argv[1].split(","):
-    start();f,cl,(x,z),w,a,b=S[n];[M.__setitem__(k,mat(k+"x",c,.6)) for k,c in COL[cl].items()];f();c=bpy.data.cameras.new("c");o=bpy.data.objects.new("c",c);sc.collection.objects.link(o);sc.camera=o;c.type="ORTHO";c.ortho_scale=w;t=math.radians(4);o.location=(x,-30,z+30*math.tan(t));o.rotation_euler=(math.pi/2-t,0,0)
+    start();EYE=n!='x' and S[n][1]!='doc';M['lip']=mat('lipx',(.40,.13,.11),.6);f,cl,(x,z),w,a,b=S[n];[M.__setitem__(k,mat(k+"x",c,.6)) for k,c in COL[cl].items()];f();c=bpy.data.cameras.new("c");o=bpy.data.objects.new("c",c);sc.collection.objects.link(o);sc.camera=o;c.type="ORTHO";c.ortho_scale=w;t=math.radians(4);o.location=(x,-30,z+30*math.tan(t));o.rotation_euler=(math.pi/2-t,0,0)
     sc.render.resolution_x,sc.render.resolution_y=a,b;sc.render.filepath=f"g/{n}.png";bpy.ops.render.render(write_still=True)

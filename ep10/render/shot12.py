@@ -18,7 +18,8 @@ P={};INFO=dict(ha=(.08,.88,2.0),hb=(.08,.88,2.0),ra=(.12,.90,2.0),rb=(.12,.90,2.
 def load():
     for n,(cx,cz,w) in INFO.items():
         m,a=cut(n,0);px=max(m.shape[:2])/w;dk=n in("slp","fly","bust");yy,xx=np.mgrid[0:m.shape[0],0:m.shape[1]]
-        if n=="bust": a=a*(1-((xx-(m.shape[1]/2-cx*px))/px>TCUT))
+        if n=="bust":   # 그림 속 관은 지운다(입술~턱 윤곽선 오른쪽)
+            q=np.array([(684,300),(684,470),(664,500),(672,545),(670,575),(668,620),(660,660),(640,700),(590,765),(1800,765),(1800,-190),(684,-190)],"f4")/2.5+np.array([200,80]);z=np.ones(a.shape,"f4");cv2.fillPoly(z,[np.int32(q*8)],0,cv2.LINE_AA,3);a=a*cv2.GaussianBlur(z,(0,0),.8)
         P[n]=(grade(m,1.06 if dk else 1.04,1.05),a,px,m.shape[1]/2-cx*px,m.shape[0]/2+cz*px)   # 원점: x=0,z=0 이 그림 어디인지
 def put(o,n,x,y,Z,r=0.,flip=False,at=(0,0),tint=None,blur=0,mask=None):
     """그림 n 의 (at) 자리를 화면 (x,y) 에. Z = 1m 가 몇 점, r = 도는 각(시계 반대)"""
@@ -52,35 +53,46 @@ def water(o,y0,t,amp=5.,ring=None):
     o=o.copy();o[y0:]=r;return o
 DR=[(rng.normal(0,1),rng.uniform(.35,1.),rng.uniform(2,8.5),rng.uniform(0,.10)) for _ in range(420)]
 FO=[(rng.normal(0,.5),rng.uniform(.25,1.),rng.uniform(22,58)) for _ in range(230)]
+SPL={}
 def splash(o,x,y,q,s=1.):
-    """기둥처럼 솟는 하얀 물보라 + 흩어지는 물방울"""
-    if q<=0 or q>1.6: return o
-    l=np.zeros((H,W),"f4")
-    for a,v,r in FO:
-        v=v*math.exp(-1.1*a*a);z=(2050*v*q-2300*q*q)*s
-        if z>-20: cv2.circle(l,(int(x+a*(150+300*q)*s),int(y-z*.8)),int(r*(1+1.1*q)*s),float(.62*max(0,1-q/.85)),-1)
-    l=cv2.GaussianBlur(l,(0,0),9*s);tex=cv2.GaussianBlur(np.random.default_rng(int(q*24)).random((H//4,W//4)).astype("f4"),(0,0),2);tex=cv2.resize((tex-tex.mean())/tex.std(),(W,H));l=np.clip(l*(1+.30*tex),0,.96)
-    o=o*(1-l[...,None])+np.array([250,248,240.])*l[...,None];d=np.zeros((H,W),"f4")
+    """사진 물보라(검은 바탕)를 밝은 만큼만 겹침: 빠르게 솟았다가 가라앉으며 옅어짐 + 잔 물방울"""
+    if q<=0 or q>1.3: return o
+    if not SPL and os.path.exists("o/spl.png"):
+        m=cv2.imread("o/spl.png").astype("f4");g_=m.max(2,keepdims=True)/255;m=g_*255*(np.array([.93,.88,.70])*(1-g_)+np.array([1.,.99,.96])*g_);m=m.astype("f4");SPL["m"]=m;h=m.shape[0];l=m.max(2);SPL["b"]=SPLB if SPLB else int(np.nonzero(l.mean(1)>.35*l.mean(1).max())[0].max())
+    if SPL:
+        m=SPL["m"];h,w=m.shape[:2];up=1-(1-min(1,q/.30))**2.2;dn=max(0,q-.30);hh=(980*up*(1-.62*ss(dn,0,.55)))*s;ww=(520+470*(1-math.exp(-5*q)))*s;sx,sy=ww/w,max(.02,hh/SPL["b"])
+        l=cv2.warpAffine(m,np.float32([[sx,0,x-ww/2],[0,sy,y+16-SPL["b"]*sy]]),(W,H),flags=cv2.INTER_AREA if sx<1 else cv2.INTER_CUBIC);v=l.max(2)/255;k=np.clip((v-.12)/.75,0,1)*(1-ss(q,.45,1.0))
+        yy,xx=np.mgrid[0:H,0:W].astype("f4");k=k*np.clip((y+34-yy)/50,0,1)*np.clip((ww/2-np.abs(xx-x))/(.12*ww),0,1);k=k[...,None];o=o*(1-k*.92)+np.clip(l*1.15+20,0,255)*k*.92
+    f_=np.exp(-((np.mgrid[0:H,0:W][0]-y)/(16+22*q))**2-((np.mgrid[0:H,0:W][1]-x)/((250+330*q)*s))**4)*.75*(1-ss(q,.35,1.1));tx=cv2.resize(cv2.GaussianBlur(np.random.default_rng(int(q*24)).random((H//6,W//6)).astype("f4"),(0,0),1.2),(W,H));f_=(f_*np.clip((tx-.40)*6,.25,1))[...,None];o=o*(1-f_)+np.array([250,248,240.])*f_
+    d=np.zeros((H,W),"f4")
     for a,v,r,de in DR:
-        p=q-de
+        p=q-de*.6
         if p<=0: continue
-        f=lambda p:(x+a*300*p*s+a*60*s,y-(1900*v*math.exp(-.5*a*a)*p-2100*p*p)*s);(x1,y1),(x0,y0)=f(p),f(max(0,p-.022))
-        if y1<y+90*s: cv2.line(d,(int(x0),int(y0)),(int(x1),int(y1)),.9,max(1,int(r*s*(1.2-.5*p))),cv2.LINE_AA)
-    d=cv2.GaussianBlur(d,(0,0),1.1)[...,None];return o*(1-d)+np.array([252,250,244.])*d
+        f=lambda p:(x+a*330*p*s+a*70*s,y-(1750*v*math.exp(-.4*a*a)*p-2000*p*p)*s);(x1,y1),(x0,y0)=f(p),f(max(0,p-.012))
+        if y1<y+60*s: cv2.line(d,(int(x0*8),int(y0*8)),(int(x1*8),int(y1*8)),.35+.5*v,max(1,int(r*.62*s*(1.2-.6*p))),cv2.LINE_AA,3)
+    d=cv2.GaussianBlur(d,(0,0),1.)[...,None];return o*(1-d)+np.array([252,250,244.])*d
+SPLB=0
+LIP=dict(slp=(.078,1.722),fly=(-.014,1.650))
+def lip(n,x,y,Z,r,at): dx,dy=(LIP[n][0]-at[0])*Z,-(LIP[n][1]-at[1])*Z;c,k=math.cos(r),math.sin(r);return x+c*dx+k*dy,y-k*dx+c*dy
 def shotA(t):
     b=BG["pool"];z=1+.035*t;s=1/z;x0=(b.shape[1]-W)/2;M=np.float32([[s,0,x0+W/2*(1-s)],[0,s,POOLY+1100*(1-s)]]);o=cv2.warpAffine(b,M,(W,H),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REFLECT)
     o=water(o,WL,t,4.5,(W/2,HY,t-HIT) if t>HIT else None);Z=362*z;C=W/2;XL,XR=C-1.10*Z,C+1.10*Z;sw=ss(t,.0,REL);hold=t<REL
     for x in(XL,XR):
         l=np.zeros((H,W),"f4");cv2.ellipse(l,(int(x),DECK),(int(.33*Z),int(.05*Z)),0,0,360,1,-1);o=o*(1-cv2.GaussianBlur(l,(0,0),9)[...,None]*.5)
     k=.05*math.sin(t*3)*0;j=.05*(1-ss(t,REL,REL+.5)) if not hold else -.05+.10*sw
+    B=None
+    if hold: u=sw;y=DECK-.93*Z-26*math.sin(u*math.pi*.5)+34*math.sin(u*math.pi);B=("slp",C,y,Z*(.97+.09*u),math.pi/2,(0,.75),0)
+    elif t<HIT+.16: u=(t-REL)/(HIT-REL);y0=DECK-.93*Z-26;y=y0-560*u*(1-u)*1.25+(HY-y0)*u**1.5;B=("fly",C,y,Z*(1.06+.42*u),math.pi/2-.38*u+.12,(0,.80),20*abs(u-.25))
+    mx,my=lip(*B[:6]) if B else (92,HY+4);ey=DECK-.62*Z;sunk=my>HY-8;mx,my=(92,HY+4) if sunk else (mx,my)
+    o0=o;o=tube(o,[(mx,my+8),(mx-2,my-34),(mx-46,my-74),((mx-40)*.45-10,(my*.4+ey*.6)-60),(-30,ey)],7) if not sunk else tube(o,[(mx,my+8),(mx-4,my-60),(mx-50,my-210),(-30,ey+130)],7);o[HY+2:]=o0[HY+2:]
     n=("ha","hb") if hold else ("ra","rb");o=put(o,n[0],XL,DECK,Z,-j,False);o=put(o,n[1],XR,DECK,Z,j,True)
-    if hold:   # 흔들: 몸이 앞으로 오면서 커지고 살짝 올라감
-        u=sw;y=DECK-.93*Z-26*math.sin(u*math.pi*.5)+34*math.sin(u*math.pi);o=put(o,"slp",C,y,Z*(.97+.09*u),math.pi/2,at=(0,.75))
-    elif t<HIT+.16:
-        u=(t-REL)/(HIT-REL);y0=DECK-.93*Z-26;y=y0-560*u*(1-u)*1.25+(HY-y0)*u**1.5;mk=None
-        if t>HIT-.06: yy=np.arange(H,dtype="f4")[:,None];mk=np.clip((HY+10-yy)/16,0,1)*np.ones((1,W),"f4")
-        o=put(o,"fly",C,y,Z*(1.06+.42*u),math.pi/2-.38*u+.12,at=(0,.80),blur=20*abs(u-.25),mask=mk)
-    return splash(o,C,HY,t-HIT,1.12)
+    if B:
+        mk=None
+        if t>HIT-.10: yy,xx=np.mgrid[0:H,0:W].astype("f4");mk=np.clip((HY+14+9*np.sin(xx/31+t*30)+6*np.sin(xx/13)-yy)/26,0,1)
+        o=put(o,B[0],B[1],B[2],B[3],B[4],at=B[5],blur=B[6],mask=mk)
+    if t>HIT-.10:   # 몸이 닿는 줄을 따라 이는 거품, 천천히 사라짐
+        yy,xx=np.mgrid[0:H,0:W].astype("f4");q=ss(t,HIT-.10,HIT+.04);e=max(0,t-HIT);tx=cv2.resize(cv2.GaussianBlur(np.random.default_rng(int(t*12)).random((H//8,W//8)).astype("f4"),(0,0),1.1),(W,H));f_=np.exp(-((yy-HY-6+180*(tx-.5))/(20+26*q+50*e))**2-((xx-C+20)/(430+160*e))**6)*q*np.clip((tx-.36)*7,.15,1)*(1-.92*ss(e,.10,.72));f_=f_[...,None];o=o*(1-f_)+np.array([252,250,242.])*f_
+    return splash(o,C,HY,t-HIT+.05,.94)
 BU=[(rng.normal(0,.42),rng.normal(0,.36),rng.uniform(2,17)**1.0,rng.uniform(.5,1.6),rng.uniform(0,6.3)) for _ in range(330)]
 def bubbles(o,x,y,q,Z,grow=1.):
     l=np.zeros((H,W),"f4");h_=np.zeros((H,W),"f4")
@@ -92,7 +104,8 @@ def bubbles(o,x,y,q,Z,grow=1.):
 def shotB(u):
     b=BG["under"];z=1.05+.05*u;M=np.float32([[1/z,0,(b.shape[1]-W)/2+W/2*(1-1/z)],[0,1/z,70+30*u]]);o=cv2.warpAffine(b,M,(W,H),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REFLECT)
     yy,xx=np.mgrid[0:H,0:W].astype("f4");o=cv2.remap(o,xx+7*np.sin(yy/70+u*3),yy+6*np.sin(xx/85-u*2.6),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
-    Z=505;q=max(0,u-.04);y=330+640*(1-math.exp(-3.4*q))-70*ss(u,.95,2.1);x=W/2-20+14*math.sin(u*1.7);r=math.pi/2+.30*math.exp(-1.6*q)+.05*math.sin(u*2.1)
+    Z=500+42*ss(u,.7,2.15);q=max(0,u-.04);y=610+380*(1-math.exp(-3.4*q))-190*ss(u,.85,2.3);x=W/2-8+14*math.sin(u*1.7);r=math.pi/2+.30*math.exp(-1.6*q)+.05*math.sin(u*2.1)-.10*ss(u,.9,2.2);mx,my=lip('fly',x,y,Z,r,(0,.86))
+    o=tube(o,[(mx,my+10),(mx-2,my-50),(mx-26+10*math.sin(u*3),my-190),(66+12*math.sin(u*2.4),my*.45),(92,60),(100,-60)],11,(74,62,44))
     o=bubbles(o,x,y-60,q*.8,Z,1.0);o=put(o,"fly",x,y,Z,r,at=(0,.86),tint=((150,128,62),.27),blur=34*math.exp(-6*q));l=np.exp(-q*3.2)
     c=np.zeros((H,W),"f4");[cv2.circle(c,(int(x+a*1.2*Z*.7),int(y-120+b*Z*.8-260*q)),int(18+r_*3.2),.5,-1) for a,b,r_,_,_ in BU[:90]];c=np.clip(cv2.GaussianBlur(c,(0,0),13),0,.85)[...,None]*l;o=o*(1-c)+np.array([252,247,232.])*c
     return o
@@ -110,16 +123,19 @@ def bulge(o,x,y,R,k):
     x0,x1,y0,y1=[int(v) for v in(max(0,x-R),min(W,x+R),max(0,y-R),min(H,y+R))]
     if x1-x0<4 or y1-y0<4: return o
     yy,xx=np.mgrid[y0:y1,x0:x1].astype("f4");d=np.hypot(xx-x,yy-y)/R;f=1-k*np.clip(1-d*d,0,1)**1.5;o=np.ascontiguousarray(o);r=cv2.remap(o,x+(xx-x)*f,y+(yy-y)*f,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT);o[y0:y1,x0:x1]=r;return o
-PF=750;ZP=830;XP=415;MOUTH=(.10,1.605);TCUT=.19
+MOUTH=(.121,1.652);UC=1.10
 def shotC(u):
-    """얼굴에서 시작해 관을 따라 위로"""
-    Z=1000;br=.5+.5*math.sin(u*2*math.pi/1.3-1.0);Y0=1180+1060*ss(u,.70,2.0);X0=512+6*math.sin(u*1.9);Y0+=7*math.sin(u*2.3);s=1.75;b=BG["pool"];yf=Y0-PF
-    M=np.float32([[1/s,0,(b.shape[1]-W/s)/2],[0,1/s,EDGE-(yf+34)/s]]);o=cv2.warpAffine(b,M,(W,H),flags=cv2.INTER_CUBIC|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REFLECT);o=cv2.GaussianBlur(o,(0,0),2.5)
-    y1=int(min(H-8,max(0,yf+60)));o=water(o,y1,u,6.) if y1<H-20 else o;w0=o.copy()
-    if yf>-60: l=np.zeros((H,W),"f4");cv2.ellipse(l,(XP-10,int(yf)),(int(.36*ZP),int(.05*ZP)),0,0,360,1,-1);o=o*(1-cv2.GaussianBlur(l,(0,0),12)[...,None]*.5);o=put(o,"pump",XP,yf,ZP,.012*math.sin(u*4.8));o=bulge(o,XP+.56*ZP,yf-.66*ZP,.21*ZP,-.10+.24*br)
-    Z*=1+.010*br;o=put(o,"bust",X0,Y0,Z,math.pi/2,at=MOUTH);yl=Y0+118;yy,xx=np.mgrid[0:H,0:W].astype("f4");e=yl+7*np.sin(xx/53+u*3.4)+5*np.sin(xx/21-u*4.1);k=np.clip((yy-e)/5,0,1)*np.clip(.60+(yy-e)/420,0,.93);o=o*(1-k[...,None])+w0*k[...,None];g=np.exp(-((yy-e)/4.5)**2)*.55;o=o*(1-g[...,None])+np.array([250,248,238.])*g[...,None]
-    bx,by=XP+.61*ZP,yf-.42*ZP;tx,ty=X0,Y0-(TCUT-MOUTH[0])*Z
-    return tube(o,[(tx,ty+14),(tx+4,ty-60),(tx+70+10*math.sin(u*2),ty-190),(tx+270,ty-330),(bx+30,(ty+by)/2-120),(bx+18,by+90),(bx,by)],17)
+    """가까이: 자는 얼굴과 관 → 넓게: 물가의 동료가 주머니를 눌러 숨을 넣어 줌"""
+    near=u<UC;v=u if near else u-UC;br=.5+.5*math.sin(u*2*math.pi/1.3-1.0);b=BG["pool"]
+    if near: Z=1430*(1+.05*v);X0,Y0=500+8*math.sin(u*1.9),1160+9*math.sin(u*2.6)+25*v;s=1.75;yf=250;sh=3.5
+    else: z=1+.045*v;ZP=700*z;Z=700*z;yf=540+745*z;XP=W/2+(300-W/2)*z;X0=W/2+(724-W/2)*z+5*math.sin(u*1.9);Y0=540+1060*z+6*math.sin(u*2.6);s=1.22*z;sh=1.6
+    M=np.float32([[1/s,0,b.shape[1]/2-W/2/s],[0,1/s,EDGE-(yf+34)/s]]);o=cv2.warpAffine(b,M,(W,H),flags=cv2.INTER_CUBIC|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REFLECT);o=cv2.GaussianBlur(o,(0,0),sh);o=water(o,int(yf+60),u,6. if near else 5.);w0=o.copy();R=20 if near else 10;tx,ty=X0,Y0
+    if near: o=tube(o,[(tx-2,ty+40),(tx,ty-70),(tx+70+12*math.sin(u*2),ty-330),(tx+290+14*math.sin(u*2),ty-640),(tx+330,ty-960),(tx+320,-80)],R)
+    else:
+        l=np.zeros((H,W),"f4");cv2.ellipse(l,(int(XP-8),int(yf)),(int(.36*ZP),int(.05*ZP)),0,0,360,1,-1);o=o*(1-cv2.GaussianBlur(l,(0,0),10)[...,None]*.5);bx,by=XP+.61*ZP,yf-.42*ZP
+        o=tube(o,[(tx-1,ty+20),(tx,ty-40),(tx+45+8*math.sin(u*2),ty-150),(tx+95+8*math.sin(u*2),ty-300),(bx+60,by+130),(bx+8,by+40),(bx-4,by-20)],R);o=put(o,"pump",XP,yf,ZP,.012*math.sin(u*4.8));o=bulge(o,XP+.56*ZP,yf-.66*ZP,.21*ZP,-.10+.24*br)
+    o=put(o,"bust",X0,Y0,Z*(1+.006*br),math.pi/2,at=MOUTH);yl=Y0+.118*Z;yy,xx=np.mgrid[0:H,0:W].astype("f4");e=yl+(7*np.sin(xx/53+u*3.4)+5*np.sin(xx/21-u*4.1))*(1.2 if near else .7);k=np.clip((yy-e)/5,0,1)*np.clip(.60+(yy-e)/(.42*Z),0,.93);o=o*(1-k[...,None])+w0*k[...,None]
+    g=np.exp(-((yy-e)/4.5)**2)*.55*np.exp(-(np.clip(np.abs(xx-X0-.1*Z)-.42*Z,0,None)/160)**2);return o*(1-g[...,None])+np.array([250,248,238.])*g[...,None]
 CAPS=[(0,.46,"의사가"),(.46,1.76,"일부러 *마취*를 받고"),(1.76,3.66,"수영장에 *던져졌습니다!*"),(3.81,4.23,"숨은"),(4.23,4.91,"목까지 넣은"),(4.91,6.45,"*관 하나*로 쉬면서요!")]
 def frame(n,caps=True):
     t=n/FPS;o=shotA(t) if t<TA else shotB(t-TA) if t<TB_ else shotC(t-TB_)
