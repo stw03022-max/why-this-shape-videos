@@ -21,3 +21,4 @@ br=np.sin((t-TB_)*2*np.pi/1.3-1.0);h=bp(nz(N),500,2100)*np.clip(br,0,1)**1.5*.01
 win=lambda x0,x1,f=.03:np.clip((t-x0)/f,0,1)*np.clip((x1-t)/f,0,1)
 lp=sosfilt(butter(2,500,"low",fs=sr,output="sos"),a);e=a*(win(-1,TA)+win(TB_,99)*.6)+(u+lp*.5)*win(TA,TB_)+h*win(TB_,99)
 w=np.convolve(np.abs(vo),np.ones(int(.08*sr))/(.08*sr),"same");o=vo+e*(1-.40*np.clip(w/.06,0,1));o*=np.minimum(1,np.minimum(t/.008,(END-t)/.12));sf.write(sys.argv[3],np.tanh(o*1.1)/1.1*.95,sr);print("봉우리",round(float(np.abs(o).max()),2))
+if len(sys.argv)>4: sf.write(sys.argv[4],(e*(1-.40*np.clip(w/.06,0,1))*np.minimum(1,np.minimum(t/.008,(END-t)/.12))/.85).astype("f4"),sr,subtype="FLOAT")

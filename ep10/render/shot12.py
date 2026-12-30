@@ -10,7 +10,8 @@ def cut(n,bg):
     p=f"o/{n}.png";q_=cv2.imread(p if os.path.exists(p) else f"g/{n}_in.png");m=q_.astype("f4");h,w=m.shape[:2];q=cv2.resize(cv2.imread(f"g/{n}.png",-1)[...,3],(w,h))
     near=cv2.dilate((q>40).astype("u1"),el(22));yy,xx=np.mgrid[0:h,0:w]/float(w);A=np.stack([np.ones_like(xx),xx,yy,xx*xx,yy*yy,xx*yy],-1).reshape(-1,6);s=np.nonzero(near.ravel()==0)[0][::37]
     b=(A@np.linalg.lstsq(A[s],m.reshape(-1,3)[s],rcond=None)[0]).reshape(h,w,3);d=np.abs(m-b).max(2)
-    G=np.full((h,w),cv2.GC_PR_BGD,"u1");G[(near>0)&(d>16)]=cv2.GC_PR_FGD;G[(near>0)&(d>45)]=cv2.GC_FGD;G[cv2.erode((q>128).astype("u1"),el(18))>0]=cv2.GC_FGD;G[near==0]=cv2.GC_BGD;G[(d<5)&(cv2.erode((q>128).astype("u1"),el(12))==0)]=cv2.GC_BGD
+    G=np.full((h,w),cv2.GC_PR_BGD,"u1");G[(near>0)&(d>16)]=cv2.GC_PR_FGD;G[(near>0)&(d>45)]=cv2.GC_FGD;er=cv2.erode((q>128).astype("u1"),el(18));er=er if n not in("rb","hb") else np.where(yy*w<h*.24,cv2.erode((q>128).astype("u1"),el(40)),er);G[er>0]=cv2.GC_FGD;G[near==0]=cv2.GC_BGD;G[(d<5)&(cv2.erode((q>128).astype("u1"),el(12))==0)]=cv2.GC_BGD
+    if n in("rb","hb"): G[(yy*w<h*.24)&(d<20)&(er==0)]=cv2.GC_BGD
     cv2.grabCut(q_,G,None,np.zeros((1,65)),np.zeros((1,65)),4,cv2.GC_INIT_WITH_MASK);k=((G==1)|(G==3)).astype("u1");k=cv2.morphologyEx(k,cv2.MORPH_CLOSE,el(2))
     l,lb,st,_=cv2.connectedComponentsWithStats(k);k[np.isin(lb,[z for z in range(1,l) if st[z,4]<900])]=0;l,lb,st,_=cv2.connectedComponentsWithStats(1-k);k[np.isin(lb,[z for z in range(1,l) if st[z,4]<120])]=1
     return m,cv2.GaussianBlur(cv2.erode(k,np.ones((3,3))).astype("f4"),(0,0),1.)
