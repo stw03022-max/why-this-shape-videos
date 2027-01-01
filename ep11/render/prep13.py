@@ -1,0 +1,35 @@
+"""AI 그림 손질: 앞모습에 운전자 앉히기, 지붕 색, 뒷모습 좌우 뒤집고 번호판 비우기, 바깥 벽 밑그림 (gr 폴더에서)"""
+import cv2,numpy as np,sys
+def wallguide():
+    W,H=832,1216;s=H/2112.;r=np.random.default_rng(2);im=np.zeros((H,W,3),"f4");hz=(930+96)*s;base=(1042+96)*s;top=(330+96)*s
+    im[:int(top)]=(225,190,150);yy,xx=np.mgrid[0:H,0:W].astype("f4");a=int(top);b=int(base);bh=9;row=((yy-a)//bh).astype(int);col=((xx+(row%2)*11)//22).astype(int);t=r.random((400,400))[row.clip(0,399),col%400];w=np.stack([52+30*t,62+36*t,120+58*t],-1);mort=((yy-a)%bh<1.6)|(((xx+(row%2)*11)%22)<1.6);w[mort]=(120,128,140);im[a:b]=w[a:b];cv2.rectangle(im,(0,a-10),(W,a+6),(150,160,170),-1)
+    for x in(90,W-250): cv2.rectangle(im,(x,a+70),(x+160,a+190),(200,205,205),-1);cv2.rectangle(im,(x+8,a+78),(x+152,a+182),(70,62,50),-1);[cv2.line(im,(x+8+48*k,a+78),(x+8+48*k,a+182),(200,205,205),4) for k in(1,2)];cv2.line(im,(x+8,a+130),(x+152,a+130),(200,205,205),4)
+    im[b:b+14]=(165,172,178);g=np.clip((yy-b)/(H-b),0,1)[...,None];n=cv2.GaussianBlur(r.normal(0,1,(H,W)).astype("f4"),(0,0),1.2)[...,None]*22;im=np.where((yy>=b+14)[...,None],(118,118,120)-g*22+n,im)
+    for k in(-1,1): cv2.line(im,(int(W/2+k*60),b+14),(int(W/2+k*620),H),(150,152,155),3)
+    im+=r.normal(0,5,im.shape);cv2.imwrite("g/wall2_in.png",im.clip(0,255))
+if sys.argv[1]=="guide": wallguide()
+if sys.argv[1]=="cars":
+    from shot13 import cutout
+    # 앞모습
+    a=cv2.imread("o/cf1.png").astype("f4");h,w=a.shape[:2];yy,xx=np.mgrid[0:h,0:w].astype("f4")
+    br=((a[...,2]-a[...,0])>38)&(yy<135)&(a.max(2)>40);br=cv2.GaussianBlur(cv2.dilate(br.astype("u1"),np.ones((3,3))).astype("f4"),(0,0),1.)[...,None];L=a.mean(2,keepdims=True);k=np.clip(L/82,.6,1.25);a=a*(1-br)+np.array([218,224,228.])*(.55+.45*k)*br
+    q=cv2.imread("o/dr1.png");g=np.full(q.shape[:2],cv2.GC_BGD,"u1");g[20:,:]=cv2.GC_PR_BGD;cv2.fillPoly(g,[np.int32([(262,230),(262,120),(330,50),(470,35),(560,130),(585,185),(685,215),(660,270),(600,330),(590,520),(700,640),(832,800),(832,1216),(0,1216),(0,800),(60,640),(280,470),(230,380),(165,340),(180,270)])],cv2.GC_PR_FGD);cv2.fillPoly(g,[np.int32([(290,220),(290,120),(350,65),(460,55),(540,140),(570,300),(550,540),(640,700),(640,1150),(100,1150),(60,800),(300,520)])],cv2.GC_FGD)
+    cv2.grabCut(q,g,None,np.zeros((1,65)),np.zeros((1,65)),4,cv2.GC_INIT_WITH_MASK);m=cv2.GaussianBlur(((g==1)|(g==3)).astype("f4"),(0,0),1.5);cv2.imwrite("g/dr_mask.png",m*255)
+    s=.158;X,Y=676-420*s,158-38*s;M=np.float32([[s,0,X],[0,s,Y]]);I=cv2.warpAffine(cv2.GaussianBlur(q,(0,0),2).astype("f4"),M,(w,h),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);A=cv2.warpAffine(m,M,(w,h));A*=np.clip((262-yy)/5,0,1);wheel=(((a[...,2]-a[...,0])>45)&(xx>600)&(xx<756)&(yy>218)).astype("u1");wheel=cv2.GaussianBlur(wheel.astype("f4"),(0,0),.7);A=(A*(1-wheel))[...,None];I=(I-90)*1.12+104;I=I*.88+np.array([170,185,172.])*.12;a=a*(1-A)+I*A
+    e=((a[...,2]-a[...,0])>60)&(((np.hypot(xx-512,yy-430)<22))|(np.hypot(xx-510,yy-590)<26));e=cv2.GaussianBlur(e.astype("f4"),(0,0),1.)[...,None];a=a*(1-e)+(a.mean(2,keepdims=True)*1.3+40)*e;cv2.imwrite("o/front.png",a.clip(0,255).astype("u1"))
+    # 뒷모습: 좌우를 뒤집어 운전대가 왼쪽
+    b=cv2.imread("o/cr1.png")[:,::-1].astype("f4");e=((b[...,2]-b[...,0])>45)&(np.abs(xx-511)<26)&(yy>395)&(yy<462);e=cv2.GaussianBlur(e.astype("f4"),(0,0),1.)[...,None];b=b*(1-e)+(b.mean(2,keepdims=True)*1.3+40)*e
+    p=np.zeros((h,w),"f4");cv2.rectangle(p,(441,480),(577,534),1,-1);p=cv2.GaussianBlur(p,(0,0),1.)[...,None];pl=np.array([196,214,220.])*(1.04-.14*((yy-480)/54)[...,None]);b=b*(1-p)+pl*p;cv2.rectangle(b,(444,483),(574,531),(150,165,170),1,cv2.LINE_AA)
+    l=np.zeros((h,w,4),"f4")
+    def sh(f,c): z=np.zeros((h,w),"f4");f(z);z=z[...,None];l[...,:3]=l[...,:3]*(1-z)+np.array(c,"f4")*z;l[...,3:]=np.maximum(l[...,3:],z)
+    x0=372
+    sh(lambda z:cv2.ellipse(z,(x0,316),(62,40),0,180,360,1,-1,cv2.LINE_AA),(62,74,86));sh(lambda z:cv2.ellipse(z,(x0,276),(17,24),0,0,360,1,-1,cv2.LINE_AA),(58,74,98));sh(lambda z:cv2.ellipse(z,(x0,262),(38,7),0,0,360,1,-1,cv2.LINE_AA),(44,58,76));sh(lambda z:cv2.fillPoly(z,[np.int32([(x0-20,262),(x0-18,241),(x0-8,234),(x0+8,234),(x0+18,241),(x0+20,262)])],1,cv2.LINE_AA),(60,78,100));sh(lambda z:cv2.rectangle(z,(x0-20,253),(x0+20,261),1,-1),(34,40,48))
+    l=cv2.GaussianBlur(l,(0,0),1.3);A=l[...,3:]*np.clip((298-yy)/3,0,1)[...,None]*.80;b=b*(1-A)+l[...,:3]/np.maximum(l[...,3:],.02)*A;cv2.imwrite("o/rear.png",b.clip(0,255).astype("u1"))
+    for n in("front","rear"):
+        m,a_=cutout(f"o/{n}.png");x=np.nonzero(a_.max(0)>.5)[0];y=np.nonzero(a_.max(1)>.5)[0];c=np.dstack([m,a_*255])[y[0]:y[-1]+1,x[0]:x[-1]+1];yb,ti=((612,((46,154),(740,844))) if n=="front" else (452,((76,171),(713,806))));z=np.zeros(c.shape[:2],"f4");[cv2.rectangle(z,(p0,yb-8),(p1,c.shape[0]-(24 if n=="front" else 19)),1,-1) for p0,p1 in ti];dk=(c[...,:3].mean(2)<(62 if n=="rear" else 40)).astype("f4");dk[yb+46:]=0;keep=np.maximum(z*(c[...,:3].mean(2)<96),dk);keep=cv2.GaussianBlur(cv2.morphologyEx(keep,cv2.MORPH_CLOSE,np.ones((7,7))),(0,0),1.);r_=np.clip((np.arange(c.shape[0])-yb)/4,0,1)[:,None];c[...,3]*=1-r_*(1-keep);cv2.imwrite(f"g/{n}.png",c.clip(0,255).astype("u1"));print(n,c.shape)
+if sys.argv[1]=="hat":     # 모자를 따로 오리고, 모자가 있던 자리를 메운다
+    q=cv2.imread("o/dr1.png");h,w=q.shape[:2];g=np.full((h,w),cv2.GC_BGD,"u1");P=np.int32([(262,232),(258,130),(290,80),(350,45),(470,32),(520,90),(565,160),(590,186),(650,196),(686,214),(660,262),(606,318),(594,312),(588,250),(560,212),(440,212),(345,232),(300,258),(262,300),(240,388),(205,378),(168,335),(172,300),(210,258)])
+    cv2.fillPoly(g,[P],cv2.GC_PR_FGD);er=cv2.erode((g>0).astype("u1"),np.ones((15,15)));g[er>0]=cv2.GC_FGD;cv2.grabCut(q,g,None,np.zeros((1,65)),np.zeros((1,65)),3,cv2.GC_INIT_WITH_MASK);m=((g==1)|(g==3)).astype("u1");f_=q.astype('f4');m[((f_[...,2]-f_[...,0])>52)&(f_[...,2]>95)]=0;m[(f_.min(2)>120)]=0;m=cv2.morphologyEx(cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((7,7))),cv2.MORPH_OPEN,np.ones((5,5)))
+    m[300:,252:330]=0;cv2.fillPoly(m,[np.int32([(172,338),(206,376),(238,384),(250,350),(252,300),(215,300)])],1);sk=((f_[...,2]-f_[...,0]>40)&(f_[...,2]>80)|(f_[...,2]>125)).astype('u1');sk[:290]=0;sk[:,262:]=0;q2=cv2.inpaint(q,cv2.dilate(sk,np.ones((5,5))),5,cv2.INPAINT_TELEA);m=(cv2.GaussianBlur(m.astype('f4'),(0,0),5)>.5).astype('u1')
+    big=cv2.dilate(m,np.ones((15,15)));fa=np.zeros((h,w),'u1');cv2.fillPoly(fa,[np.int32([(225,335),(262,300),(262,230),(300,190),(590,190),(606,330),(600,430),(560,560),(460,640),(300,480),(225,430)])],1);bg=cv2.inpaint(q,np.maximum(big,fa),5,cv2.INPAINT_NS);hi=(np.mgrid[0:h,0:w][0]<318);full=np.where((((big>0)|((fa>0)&hi)))[...,None],bg,q);bg=np.where((big>0)[...,None],bg,q);cv2.imwrite('g/dr_bg2.png',cv2.GaussianBlur(full,(0,0),1.2));b2=cv2.GaussianBlur(bg,(0,0),7);k=cv2.GaussianBlur(big.astype("f4"),(0,0),4)[...,None];bg=(bg*(1-k)+b2*k+np.random.default_rng(1).normal(0,2.2,bg.shape)*k).clip(0,255).astype("u1")
+    cv2.imwrite("g/dr_bg.png",bg);cv2.imwrite("g/hat.png",np.dstack([q2,(cv2.GaussianBlur(cv2.erode(m,np.ones((3,3))).astype("f4"),(0,0),1.)*255).astype("u1")]))
