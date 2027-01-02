@@ -66,33 +66,36 @@ def again(t,u):
     """차 안 계기판: 사람은 P인 줄, 차는 아직 D"""
     o=plate(I["clus"],1.10+.07*u/1.75,W/2,DIS["c"][1] if "c" in DIS else 960);z=(1.10+.07*u/1.75)/1.10;X,Y=DIS.get("c",(540,960));bl=(u*3.2)%1<.62 or u>1.1
     def f(d):
-        R=row(d,X,Y,"PRND",{"D":ORG} if bl else {},int(DIS.get("s",120)*z),int(18*z));x,y=R["P"];k=ss(u,.02,.2);lab(d,x+10,y-170,"넣은 줄 안 곳",54,WHT,u/.14);arrow(d,(x,y-130),(x,y-80),WHT,10,k,30)
+        R=row(d,X,Y,"PRND",{"D":ORG} if bl else {},int(DIS.get("s",120)*z),int(18*z));x,y=R["P"];k=ss(u,.02,.2);lab(d,x+10,y-170,"여기 넣은 줄",54,WHT,u/.14);arrow(d,(x,y-130),(x,y-80),WHT,10,k,30)
         if u>.55: x,y=R["D"];lab(d,x-30,y+185,"아직 전진!",84,ORG,(u-.55)/.14);arrow(d,(x,y+130),(x,y+80),ORG,12,1,34)
     return draw(o,f)
+WARM=((60,130,205),.10)
 def creep(t,u):
-    """장 본 봉투를 안고 걸어오는 사람. 뒤에서 빈 차가 슬금슬금"""
-    b=I["drive"];o=plate(b,1.05+.015*u,W/2,DR["h"]);hy=DR["h"];x0,x1,y0,y1=cen("suv");Z=15-2.0*min(u,1.45)*0-(max(0,u-.95)**1.5)*3.1;Z=max(4.9,Z);F_2=1500;w=1.9*F_2/Z;yg=hy+1.35*F_2/Z;xc=W/2+150*(Z/15)+40;o=shadow(o,xc,yg-3,w*.5,w*.07,.7,max(2,w*.02));m,a=I["suv"];o=put(o,m,a,xc,yg+1.5*math.sin(u*9),w/(x1-x0),(x0+x1)/2,y1)
-    x0,x1,y0,y1=cen("walk");Zp=4.6-.34*u;h=1.76*F_2/Zp;yf=hy+1.35*F_2/Zp;ph=u*2*math.pi*1.75/2;bob=abs(math.sin(ph))*13;sw=12*math.sin(ph);xp=W/2-150+sw;o=shadow(o,xp+10,yf-6,h*.15,h*.022,.65,12);m,a=I["walk"];o=put(o,m,a,xp,yf-bob,h/(y1-y0),(x0+x1)/2,y1,.020*math.sin(ph))
+    """장 본 봉투를 들고 걸어오는 사람. 뒤에서 빈 차가 슬금슬금"""
+    hy=880;z=1.80+.02*u;b=I["drive"];M=np.float32([[z,0,600-632*z],[0,z,hy-1478*z]]);o=cv2.GaussianBlur(cv2.warpAffine(b,M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT),(0,0),2.2);f_=1500;ch=1.38;Y=lambda Z:hy+ch*f_/Z
+    x0,x1,y0,y1=cen("suv");Z=max(4.5,11.5-max(0,u-.75)**1.35*2.55);w=1.92*f_/Z;yg=Y(Z);xc=600+.52*f_/Z;o=shadow(o,xc,yg-4,w*.50,w*.06,.75,max(2,w*.02));m,a=I["suv"];o=put(o,m,a,xc,yg+1.2*math.sin(u*9),w/(x1-x0),(x0+x1)/2,y1,0,WARM)
+    x0,x1,y0,y1=cen("walk");Zp=3.15-.16*u;h=1.74*f_/Zp;yf=Y(Zp);ph=u*math.pi*1.75;bob=abs(math.sin(ph))*12;xp=600-.52*f_/Zp+10*math.sin(ph);o=shadow(o,xp+14,yf-8,h*.17,h*.020,.7,12);m,a=I["walk"];o=put(o,m,a,xp,yf-bob,h/(y1-y0),(x0+x1)/2,y1,.018*math.sin(ph),WARM)
     def f(d):
-        k=ss(u,1.5,1.7)
-        if k>0: lab(d,min(900,xc+w*.25),yg-w*.95,"빈 차",66,ORG,k)
+        if u>1.55: lab(d,min(880,xc+w*.10),yg-w*.90,"아무도 없는 차",58,ORG,(u-1.55)/.14)
     return draw(o,f)
-DR={"h":900}
-def rollx(t): return 1500-1060*(1-(1-ss(t,48.12,49.98)*.42)) if t<49.98 else None
+LOW={"y":1640,"sh":1690,"sx":150}
+SV={"w":[(230,520,80),(930,520,80)]}
 def wheel_(t,u,X,bad):
-    dx,dy=bad;o=plate(I["low"],1.06,W/2,LOW["y"],dx,dy);yg=LOW["y"];r=LOW["r"];x0,x1,y0,y1=cen("shoe");h=LOW["sh"];m,a=I["shoe"];o=shadow(o,LOW["sx"],yg-4,(x1-x0)*h/(y1-y0)*.5,20,.7,12);o=put(o,m,a,LOW["sx"]+dx,yg+dy,h/(y1-y0),(x0+x1)/2,y1)
-    x0,x1,y0,y1=cen("tire");cx,cy=(x0+x1)/2,(y0+y1)/2;s=2*r/(y1-y0);o=shadow(o,X,yg-2,r*.62,24,.85,14);m,a=I["tire"];return put(o,m,a,X+dx,yg-r+dy,s,cx,cy,-(X-1500)/r)
-LOW={"y":1500,"r":430,"sh":760,"sx":250}
-def roll(t,u): X=1560-430*(u/1.86)**1.15;return wheel_(t,u,X,(0,0))
+    """종아리 바로 뒤로 다가오는 차. X = 범퍼 끝"""
+    dx,dy=bad;o=plate(I["low"],1.16,W/2,1100,dx*.4,dy*.4,bl=3.);yg=LOW["y"];x0,x1,y0,y1=cen("suvside");s=LOW["sh"]*1.66/(y1-y0);ax=X-x0*s;o=shadow(o,X+(x1-x0)*s*.5,yg+2,(x1-x0)*s*.49,42,.85,24);m,a=I["suvside"];o=put(o,m,a,X+dx,yg+dy,s,x0,y1,0,WARM)
+    wx,wy,wr=SV["w"][0];qx,qy=X+(wx-x0)*s,yg-(y1-wy)*s;ang=-(X-500)/(wr*s);R=np.float32([[s*math.cos(ang),-s*math.sin(ang),0],[s*math.sin(ang),s*math.cos(ang),0]]);R[0,2]=qx-R[0,0]*wx-R[0,1]*wy;R[1,2]=qy-R[1,0]*wx-R[1,1]*wy;wi=cv2.warpAffine(m,R,(W,H),flags=cv2.INTER_LINEAR);k=np.zeros((H,W),"f4");cv2.circle(k,(int(qx),int(qy)),int(wr*s*.70),1,-1);k=cv2.GaussianBlur(k,(0,0),2)[...,None];o=o*(1-k)+(wi*.9+np.array(WARM[0],"f4")*.1)*k
+    x0,x1,y0,y1=cen("shoe");s=LOW["sh"]/(y1-y0);o=shadow(o,LOW["sx"]+20,yg+36,300,26,.7,14);m,a=I["shoe"];return put(o,m,a,LOW["sx"],yg+44,s,(x0+x1)/2,y1,0,WARM)
+XE=LOW["sx"]+235
+def roll(t,u): return wheel_(t,u,XE+760-560*(u/1.86)**1.1,(1.5*math.sin(u*40),1.2*math.sin(u*53)))
 def stop(t,u):
-    v=1-math.exp(-7*u);X=1130-250*v+16*math.exp(-5*max(0,u-.35))*math.sin(26*max(0,u-.35))*(u>.35);o=wheel_(t,u,X,jolt(u-.33,7))
+    v=min(1,u/.34);X=XE+200*(1-v)**1.6;e=max(0,u-.30);dx,dy=-11*math.exp(-5*e)*math.sin(20*e),5*math.exp(-5*e)*math.sin(20*e);o=wheel_(t,u,X,(dx,dy))
     def f(d):
         e=u-.42;k=ss(e,0,.16)
-        if e>0: z=150*(.7+.3*k+.12*math.sin(min(1,e/.2)*math.pi));x,y=780,640;d.rounded_rectangle([x-z*.72,y-z*.72,x+z*.72,y+z*.72],34,fill=(*GOLD,255),outline=(255,255,255,255),width=7);d.text((x,y),"P",font=F(int(z)),fill=(*INK,255),anchor="mm");lab(d,x,y+175,"저절로 주차",64,GOLD,(e-.1)/.14)
-    return draw(o,f)
+        if e>0: z=170*(.7+.3*k+.12*math.sin(min(1,e/.2)*math.pi));x,y=760,600;d.rounded_rectangle([x-z*.72,y-z*.72,x+z*.72,y+z*.72],38,fill=(*GOLD,255),outline=(255,255,255,255),width=7);d.text((x,y),"P",font=F(int(z)),fill=(*INK,255),anchor="mm");lab(d,x,y+185,"저절로 주차",66,GOLD,(e-.1)/.14)
+    return draw(shift(o,0,0,1+.035*ss(u,.5,2.4)),f)
 def auto(t,u):
     """문이 열리자 글자가 저절로 P로"""
-    z=1.06+.05*u;o=plate(I["door"],z,W/2,960)*.72;fl=ss(t,50.95,51.15)
+    z=1.06+.05*u;o=plate(I["door2"],z,W/2,960)*.80;fl=ss(t,50.95,51.15)
     def f(d):
         on={"P":GOLD} if fl>.5 else {"D":ORG};d.rounded_rectangle([190,1010,890,1330],44,fill=(12,16,22,232),outline=(150,165,185,255),width=5);R=row(d,W/2,1215,"PRND",on,130,20)
         d.text((W/2,1085),"문 열림" if fl<.5 else "자동 주차",font=F(52),fill=(*(ORG if fl<.5 else GOLD),255),anchor="mm");x=R["D"][0]+(R["P"][0]-R["D"][0])*ss(t,50.35,51.05);d.polygon([(x,1292),(x-18,1322),(x+18,1322)],fill=(*GOLD,255))

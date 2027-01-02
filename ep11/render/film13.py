@@ -43,10 +43,11 @@ def row(d,x,y,word,on,s=92,gap=16,vert=False,dim=.35,pad=None):
     return R
 def load():
     S1.load();I["dash"]=S1.I["dash"]
-    for k,p in(("toplot","toplot2"),("cab","cab40"),("mud","mud2"),("bench","bench"),("cons","cons"),("drive","drive"),("low","low"),("door","door"),("clus","clus")):
+    for k,p in(("toplot","toplot2"),("cab","cab40"),("mud","mud2"),("bench","bench"),("cons","cons"),("drive","drive"),("low","low"),("door2","door2"),("clus","clus")):
         if os.path.exists(f"o/{p}.png"): I[k]=fit(f"o/{p}.png")
         elif k in("mud","toplot"): I[k]=fit(f"g/{k}_in.png")
-    for k in("hand1","hand2","pencil","topcar","side","walk","suv","tire","shoe"):
+        elif k=="door2": I[k]=fit("o/door.png")
+    for k in("hand1","hand2","pencil","topcar","side","suvside","walk","suv","tire","shoe"):
         if os.path.exists(f"g/{k}.png"): m=cv2.imread(f"g/{k}.png",-1).astype("f4");I[k]=(m[...,:3],m[...,3]/255)
     I["dark"]=grad((40,52,58),(10,13,17));I["lab"]=grad((74,92,112),(26,33,42));bp()
 def bp():
@@ -118,7 +119,7 @@ def rule(t,u):
         R=row(d,350,900,"PRND",on,176,26,True)
         for c,s,cc,a in(("N","중립",GOLD,36.6),("D","전진",GRN,37.1),("R","후진",ORG,37.62)): lab(d,R[c][0]+150,R[c][1],s,84 if c=="N" else 70,cc,(t-a)/.14,"lm")
         k=ss(t,37.95,38.15)
-        if k>0: y=1440+40*(1-k);d.rounded_rectangle([90,y-105,990,y+125],22,fill=(244,240,228,int(245*k)),outline=(120,100,70,int(255*k)),width=4);d.text((W/2,y-52),"자동차 규칙 제13조",font=F(40),fill=(120,70,30,int(255*k)),anchor="mm");d.text((W/2,y+32),"중립위치는 전진위치와 후진위치 사이에",font=F(48),fill=(30,30,34,int(255*k)),anchor="mm");z=ss(t,38.35,38.8);d.line([(140,y+78),(140+800*z,y+78)],fill=(220,60,40,int(255*k)),width=8) if z>0 else None
+        if k>0: y=1440+40*(1-k);d.rounded_rectangle([90,y-105,990,y+125],22,fill=(244,240,228,int(245*k)),outline=(120,100,70,int(255*k)),width=4);d.text((W/2,y-52),"자동차 규칙 제13조",font=F(40),fill=(120,70,30,int(255*k)),anchor="mm");d.text((W/2,y+32),"중립위치는 전진위치와 후진위치 사이에 있을 것",font=F(44),fill=(30,30,34,int(255*k)),anchor="mm");z=ss(t,38.35,38.8);d.line([(140,y+78),(140+800*z,y+78)],fill=(220,60,40,int(255*k)),width=8) if z>0 else None
     return draw(o,f)
 def blue(t,u):
     z=1.04+.10*ss(u,.0,2.6);cx,cy=(I["bpL"]["L"][0]+I["bpL"]["R"][0])/2,(I["bpL"]["L"][1]+I["bpL"]["R"][1])/2;k=ss(u,0,1.0);px,py=1200+(cx-60-1200)*k,1060+(cy+130-1060)*k;r=math.radians(-4);M=np.float32([[z*math.cos(r),-z*math.sin(r),0],[z*math.sin(r),z*math.cos(r),0]]);M[0,2]=W/2-M[0,0]*px-M[0,1]*py;M[1,2]=960-M[1,0]*px-M[1,1]*py;o=cv2.warpAffine(I["bp"],M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT);yy,xx=np.ogrid[0:H,0:W];o=o*(1.10-.45*np.clip(np.hypot((xx-430)/900,(yy-800)/1300),0,1)**2)[...,None];q=lambda p:(M[0,0]*p[0]+M[0,1]*p[1]+M[0,2],M[1,0]*p[0]+M[1,1]*p[1]+M[1,2])
