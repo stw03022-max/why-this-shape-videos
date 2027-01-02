@@ -43,7 +43,7 @@ def row(d,x,y,word,on,s=92,gap=16,vert=False,dim=.35,pad=None):
     return R
 def load():
     S1.load();I["dash"]=S1.I["dash"]
-    for k,p in(("toplot","toplot2"),("cab","cab40"),("mud","mud2"),("bench","bench"),("cons","cons"),("drive","drive"),("low","low"),("door2","door2"),("clus","clus")):
+    for k,p in(("toplot","toplot2"),("cab","cab40"),("mud","mud2"),("bench","bench"),("cons","cons"),("drive","drive"),("low","low"),("door2","door"),("clus","clus")):
         if os.path.exists(f"o/{p}.png"): I[k]=fit(f"o/{p}.png")
         elif k in("mud","toplot"): I[k]=fit(f"g/{k}_in.png")
         elif k=="door2": I[k]=fit("o/door.png")
@@ -78,7 +78,7 @@ def lever(t,u):
         if u<1.02: lab(d,770,690,"전진까지만…",56,GRN,(u-.45)/.14)
         else: lab(d,770,690,"후진!",86,ORG,e/.10)
     return draw(o,f)
-KN={"hand1":(300,420),"hand2":(395,455),"pencil":(120,500)}
+KN={"hand1":(300,420),"hand2":(395,455),"pencil":(449,573)}
 def hand(o,k,p,s,r,a,tint=None): m,A=I[k];return put(o,m,A,p[0],p[1],s,a[0],a[1],-r,tint)
 def swap(t,u):
     K=[(0,0),(.70,.46),(1.42,.60),(2.30,1.42),(3.66,3.28)];a=next(x for x in zip(K,K[1:]) if u<=x[1][0] or x[1] is K[-1]);v=(u-a[0][0])/(a[1][0]-a[0][0]);at=a[0][1]+(a[1][1]-a[0][1])*v;n=min(79,int(at*24));o=plate(I["bench"],1.04+.03*u/3.6,W/2,H/2) if "bench" in I else I["lab"].copy();dx,dy=jolt(u-2.30,7);o,q,J=over(o*.82,"swap",n,1,W/2,H/2,dx,dy,.62,20,(26,26));X=lambda c:q(J[c])
@@ -128,7 +128,7 @@ def blue(t,u):
         if e>0: d.line(P,fill=(*GOLD,255),width=15,joint="curve");[d.ellipse([x-7,y-7,x+7,y+7],fill=(*GOLD,255)) for x,y in(P[0],P[-1])]
     o=draw(o,f);tip=P[-1] if e>0 else (P[0][0]+260*(1-ss(u,.6,1.2)),P[0][1]+420*(1-ss(u,.6,1.2)))
     if e>=1: g=ss(u,2.15,2.6);tip=(tip[0]+160*g,tip[1]+260*g)
-    if "pencil" in I: o=hand(o,"pencil",tip,1.05,0,KN["pencil"])
+    if "pencil" in I: o=hand(o,"pencil",tip,1.25,math.radians(6*math.sin(u*9)*(0<e<1)),KN["pencil"])
     return o
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"road13.py")).read()) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),"road13.py")) else None
 def raw(t):

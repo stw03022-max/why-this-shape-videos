@@ -5,14 +5,14 @@ SPK=[(S1.rng.uniform(-1,1),S1.rng.uniform(.3,1.),S1.rng.uniform(.4,1.),S1.rng.un
 def shadow(o,x,y,rx,ry,k=.6,b=14): s=np.zeros((H,W),"f4");cv2.ellipse(s,(int(x),int(y)),(int(max(1,rx)),int(max(1,ry))),0,0,360,1,-1);return o*(1-k*cv2.GaussianBlur(s,(0,0),b))[...,None]
 def top(t,u):
     """위에서 본 차. 앞(위쪽)으로 가려 했는데 아래로 쏜살같이"""
-    x0,x1,y0,y1=cen("topcar");s=430/(x1-x0);g=max(0,u-.42);y=760+620*min(1.25,g*1.15)**1.9;dx,dy=(6*math.sin(u*80),4*math.sin(u*97)) if g>0 else (0,0);o=plate(I["toplot"],1.06+.02*u,W/2,960,dx*.5,dy*.5)
+    x0,x1,y0,y1=cen("topcar");s=430/(x1-x0);g=max(0,u-.42);y=890+620*min(1.25,g*1.15)**1.9;dx,dy=(6*math.sin(u*80),4*math.sin(u*97)) if g>0 else (0,0);o=plate(I["toplot"],1.06+.02*u,W/2,960,dx*.5,dy*.5)
     L=(y1-y0)*s
     if g>0:   # 바퀴 자국
         m=np.zeros((H,W),"f4")
-        for e in(-1,1): cv2.rectangle(m,(int(W/2+e*150-20),int(760-.30*L)),(int(W/2+e*150+20),int(y-.30*L)),1,-1)
+        for e in(-1,1): cv2.rectangle(m,(int(W/2+e*150-20),int(890-.30*L)),(int(W/2+e*150+20),int(y-.30*L)),1,-1)
         o=o*(1-.62*cv2.GaussianBlur(m,(0,0),4)[...,None]*(.7+.3*NZ[1][...,None]))
     o=shadow(o,W/2+26,y+20,215,L*.49,.55,22);m,a=I["topcar"];o=put(o,m,a,W/2+dx,y+dy,s,(x0+x1)/2,(y0+y1)/2,.012*math.sin(u*50)*(g>0))
-    if g>0: P=[(W/2+e*(160+60*k),760-.20*L+q*260*min(1,g)+(i%5)*18,60+120*min(1,g*1.5)*a_,.42*min(1,g*8)*(1-ss(g,.7,1.6)),i) for e,a_,k,q,i in [(1 if i%2 else -1,a_,k,q,i) for _,a_,k,q,i in SPK[:18]]];o=smoke(o,P,(205,208,210))
+    if g>0: P=[(W/2+e*(160+60*k),890-.20*L+q*260*min(1,g)+(i%5)*18,60+120*min(1,g*1.5)*a_,.42*min(1,g*8)*(1-ss(g,.7,1.6)),i) for e,a_,k,q,i in [(1 if i%2 else -1,a_,k,q,i) for _,a_,k,q,i in SPK[:18]]];o=smoke(o,P,(205,208,210))
     def f(d):
         k=ss(u,.02,.25);arrow(d,(165,1000),(165,560),GRN,20,k,60);lab(d,165,1070,"가려던 쪽",52,GRN,(u-.1)/.14)
         if g>0: arrow(d,(925,720),(925,1260),ORG,26,ss(g,0,.25),76);lab(d,905,655,"실제로",60,ORG,g/.14)
@@ -79,14 +79,14 @@ def creep(t,u):
         if u>1.55: lab(d,min(880,xc+w*.10),yg-w*.90,"아무도 없는 차",58,ORG,(u-1.55)/.14)
     return draw(o,f)
 LOW={"y":1640,"sh":1690,"sx":150}
-SV={"w":[(230,520,80),(930,520,80)]}
+SV={"w":[(310,573,102)]}
 def wheel_(t,u,X,bad):
     """종아리 바로 뒤로 다가오는 차. X = 범퍼 끝"""
     dx,dy=bad;o=plate(I["low"],1.16,W/2,1100,dx*.4,dy*.4,bl=3.);yg=LOW["y"];x0,x1,y0,y1=cen("suvside");s=LOW["sh"]*1.66/(y1-y0);ax=X-x0*s;o=shadow(o,X+(x1-x0)*s*.5,yg+2,(x1-x0)*s*.49,42,.85,24);m,a=I["suvside"];o=put(o,m,a,X+dx,yg+dy,s,x0,y1,0,WARM)
     wx,wy,wr=SV["w"][0];qx,qy=X+(wx-x0)*s,yg-(y1-wy)*s;ang=-(X-500)/(wr*s);R=np.float32([[s*math.cos(ang),-s*math.sin(ang),0],[s*math.sin(ang),s*math.cos(ang),0]]);R[0,2]=qx-R[0,0]*wx-R[0,1]*wy;R[1,2]=qy-R[1,0]*wx-R[1,1]*wy;wi=cv2.warpAffine(m,R,(W,H),flags=cv2.INTER_LINEAR);k=np.zeros((H,W),"f4");cv2.circle(k,(int(qx),int(qy)),int(wr*s*.70),1,-1);k=cv2.GaussianBlur(k,(0,0),2)[...,None];o=o*(1-k)+(wi*.9+np.array(WARM[0],"f4")*.1)*k
     x0,x1,y0,y1=cen("shoe");s=LOW["sh"]/(y1-y0);o=shadow(o,LOW["sx"]+20,yg+36,300,26,.7,14);m,a=I["shoe"];return put(o,m,a,LOW["sx"],yg+44,s,(x0+x1)/2,y1,0,WARM)
 XE=LOW["sx"]+235
-def roll(t,u): return wheel_(t,u,XE+760-560*(u/1.86)**1.1,(1.5*math.sin(u*40),1.2*math.sin(u*53)))
+def roll(t,u): return wheel_(t,u,XE+640-440*(u/1.86)**1.1,(1.5*math.sin(u*40),1.2*math.sin(u*53)))
 def stop(t,u):
     v=min(1,u/.34);X=XE+200*(1-v)**1.6;e=max(0,u-.30);dx,dy=-11*math.exp(-5*e)*math.sin(20*e),5*math.exp(-5*e)*math.sin(20*e);o=wheel_(t,u,X,(dx,dy))
     def f(d):
@@ -95,7 +95,7 @@ def stop(t,u):
     return draw(shift(o,0,0,1+.035*ss(u,.5,2.4)),f)
 def auto(t,u):
     """문이 열리자 글자가 저절로 P로"""
-    z=1.06+.05*u;o=plate(I["door2"],z,W/2,960)*.80;fl=ss(t,50.95,51.15)
+    z=1.06+.05*u;o=cv2.GaussianBlur(cv2.warpAffine(I["door2"],np.float32([[2*z,0,540-1000*2*z],[0,2*z,900-1380*2*z]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT),(0,0),10)*.80;fl=ss(t,50.95,51.15)
     def f(d):
         on={"P":GOLD} if fl>.5 else {"D":ORG};d.rounded_rectangle([190,1010,890,1330],44,fill=(12,16,22,232),outline=(150,165,185,255),width=5);R=row(d,W/2,1215,"PRND",on,130,20)
         d.text((W/2,1085),"문 열림" if fl<.5 else "자동 주차",font=F(52),fill=(*(ORG if fl<.5 else GOLD),255),anchor="mm");x=R["D"][0]+(R["P"][0]-R["D"][0])*ss(t,50.35,51.05);d.polygon([(x,1292),(x-18,1322),(x+18,1322)],fill=(*GOLD,255))

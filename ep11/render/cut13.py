@@ -23,3 +23,19 @@ r=[]
 for n in("suv","walk","tire","shoe"):
     i=cv2.imread(f"g/{n}.png",-1).astype("f4");A=i[...,3:]/255;v=(i[...,:3]*A+np.array((60,120,90))*(1-A)).astype("u1");z=800/v.shape[0];r.append(cv2.resize(v,(int(v.shape[1]*z),800),interpolation=3))
 cv2.imwrite("t.png",np.hstack(r)[:,:3178])
+# 옆모습 요즘 차: 앞이 왼쪽, 표시 지우기, 바닥과 비침 지우기
+m,a=cut("o/suvside.png",90,7);h,w=a.shape;k=704/539.;kk=np.zeros((h,w),"u1");x0,y0,x1,y1=[int(v*k+90) for v in(2278-1643,255,2314-1643,302)];kk[y0:y1,x0:x1]=1;m=cv2.inpaint(m.astype("u1"),kk,7,cv2.INPAINT_TELEA).astype("f4")
+yy,xx=np.mgrid[0:h,0:w];W2=[((1838-1643)*k+90,370*k+90,78*k),((2405-1643)*k+90,370*k+90,78*k)];on=np.zeros((h,w),bool)
+for cx,cy,r in W2: on|=np.hypot(xx-cx,yy-cy)<r
+lo=(yy>391*k+90)&~on;a[lo]=0;a=cv2.GaussianBlur(a,(0,0),.8);sv("suvside",m[:,::-1],a[:,::-1]);print("옆 바퀴",[(round(w-1-cx),round(cy),round(r)) for cx,cy,r in W2][::-1])
+# 연필 쥔 손
+q=cv2.imread("o/pencil2.png");h,w=q.shape[:2];k=w/539.;G=np.full((h,w),cv2.GC_BGD,"u1");P=(np.float32([(1003,344),(1015,337),(1056,338),(1060,320),(1098,288),(1138,281),(1190,298),(1228,310),(1264,346),(1276,372),(1276,540),(1208,540),(1160,505),(1090,425),(1066,406),(1052,366),(1012,350)])-np.float32([736,0]))*k
+cv2.fillPoly(G,[np.int32(P)],cv2.GC_PR_FGD);f=q.astype("f4");c=f[...,2]-f[...,0];G[(G==3)&(c>45)]=1;cv2.grabCut(q,G,None,np.zeros((1,65)),np.zeros((1,65)),3,cv2.GC_INIT_WITH_MASK);z=((G==1)|(G==3)).astype("u1");z=cv2.morphologyEx(z,cv2.MORPH_CLOSE,np.ones((13,13)));l,lb,st,_=cv2.connectedComponentsWithStats(z);z=(lb==1+np.argmax(st[1:,4])).astype("f4");sv("pencil",f,cv2.GaussianBlur(cv2.erode(z,np.ones((3,3)),borderValue=1),(0,0),1.))
+r=[]
+for n in("suvside","pencil"):
+    i=cv2.imread(f"g/{n}.png",-1).astype("f4");A=i[...,3:]/255;v=(i[...,:3]*A+np.array((90,120,60))*(1-A)).astype("u1");z=800/v.shape[0];r.append(cv2.resize(v,(int(v.shape[1]*z),800),interpolation=3))
+cv2.imwrite("t2.png",np.hstack(r))
+# 소매를 길게 이어 그려 팔이 화면 밖까지 가게
+i=cv2.imread("g/pencil.png",-1).astype("f4");B=2000;o=np.zeros((B,B,4),"f4");o[:896,:896]=i;s=np.zeros((B,B),"f4");cv2.fillPoly(s,[np.int32([(752,880),(770,800),(800,720),(846,640),(900,585),(960,570),(2000,1250),(2000,2000),(1500,2000)])],1);s=cv2.GaussianBlur(s,(0,0),2.2)
+yy,xx=np.mgrid[0:B,0:B].astype("f4");u=(xx-830)*.80+(yy-740)*.60;v=-(xx-830)*.60+(yy-740)*.80;sh=.90-.30*np.clip(np.abs(v+10)/260,0,1)**2+.05*np.sin(u/46+v/90)+.05*np.sin(u/23-v/60)*np.exp(-u/500)-.16*np.exp(-((u-4+v*v/2600)/7)**2)-.10*np.exp(-((u-120+v*v/2600)/5)**2);c=np.array((238,234,230),"f4")*np.clip(sh,.3,1)[...,None]
+k=s[...,None];A=np.maximum(o[...,3],s*255);o[...,:3]=o[...,:3]*(1-k)+c*k;o[...,3]=A;cv2.imwrite("g/pencil.png",o.clip(0,255).astype("u1"))
