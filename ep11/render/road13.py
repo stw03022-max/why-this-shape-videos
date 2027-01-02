@@ -78,6 +78,7 @@ def creep(t,u):
     x0,x1,y0,y1=cen("walk");Zp=3.15-.16*u;h=1.74*f_/Zp;yf=Y(Zp);ph=u*math.pi*1.75;bob=abs(math.sin(ph))*12;xp=600-.52*f_/Zp+10*math.sin(ph);o=shadow(o,xp+14,yf-8,h*.17,h*.020,.7,12);m,a=I["walk"];o=put(o,m,a,xp,yf-bob,h/(y1-y0),(x0+x1)/2,y1,.018*math.sin(ph),WARM)
     def f(d):
         if u>1.55: lab(d,min(880,xc+w*.10),yg-w*.90,"아무도 없는 차",58,ORG,(u-1.55)/.14)
+        if u>.5: note(d,"2016년 약 110만 대 리콜",ss(u,.5,.75),1660)
     return draw(o,f)
 LOW={"y":1640,"sh":1690,"sx":150}
 SV={"w":[(310,573,102)]}
