@@ -43,8 +43,9 @@ def row(d,x,y,word,on,s=92,gap=16,vert=False,dim=.35,pad=None):
     return R
 def load():
     S1.load();I["dash"]=S1.I["dash"]
-    for k,p in(("toplot","toplot"),("cab","cab40"),("mud","mud"),("bench","bench"),("cons","cons"),("drive","drive"),("low","low"),("door","door"),("clus","clus")):
+    for k,p in(("toplot","toplot2"),("cab","cab40"),("mud","mud2"),("bench","bench"),("cons","cons"),("drive","drive"),("low","low"),("door","door"),("clus","clus")):
         if os.path.exists(f"o/{p}.png"): I[k]=fit(f"o/{p}.png")
+        elif k in("mud","toplot"): I[k]=fit(f"g/{k}_in.png")
     for k in("hand1","hand2","pencil","topcar","side","walk","suv","tire","shoe"):
         if os.path.exists(f"g/{k}.png"): m=cv2.imread(f"g/{k}.png",-1).astype("f4");I[k]=(m[...,:3],m[...,3]/255)
     I["dark"]=grad((40,52,58),(10,13,17));I["lab"]=grad((74,92,112),(26,33,42));bp()
@@ -71,12 +72,12 @@ def macro(t,u):
     return draw(o,f)
 def lever(t,u):
     n=min(34,int(u*24));e=u-1.06;dx,dy=jolt(e,12);o=plate(I["dash"],1.5,W/2+150,1150,bl=20)*.5;z=1.06+.04*u;o,q,J=over(o,"lever",n,z,560,900,dx,dy);k=q(J["k"])
-    if "hand1" in I: o=hand(o,"hand1",k,.98*z,math.radians(-8+22*(n/34)),KN["hand1"])
+    o=hand(o,"hand2",k,.90*z,math.radians(30+14*(n/34)),KN["hand2"])
     def f(d):
         if u<1.02: lab(d,770,690,"전진까지만…",56,GRN,(u-.45)/.14)
         else: lab(d,770,690,"후진!",86,ORG,e/.10)
     return draw(o,f)
-KN={"hand1":(300,420),"hand2":(300,300),"pencil":(120,500)}
+KN={"hand1":(300,420),"hand2":(395,455),"pencil":(120,500)}
 def hand(o,k,p,s,r,a,tint=None): m,A=I[k];return put(o,m,A,p[0],p[1],s,a[0],a[1],-r,tint)
 def swap(t,u):
     K=[(0,0),(.70,.46),(1.42,.60),(2.30,1.42),(3.66,3.28)];a=next(x for x in zip(K,K[1:]) if u<=x[1][0] or x[1] is K[-1]);v=(u-a[0][0])/(a[1][0]-a[0][0]);at=a[0][1]+(a[1][1]-a[0][1])*v;n=min(79,int(at*24));o=plate(I["bench"],1.04+.03*u/3.6,W/2,H/2) if "bench" in I else I["lab"].copy();dx,dy=jolt(u-2.30,7);o,q,J=over(o*.82,"swap",n,1,W/2,H/2,dx,dy,.62,20,(26,26));X=lambda c:q(J[c])
