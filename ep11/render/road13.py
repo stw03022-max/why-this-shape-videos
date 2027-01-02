@@ -64,11 +64,12 @@ def road(b,u,d,v):
 DIS={"q":(200,760,880,1120)}
 def again(t,u):
     """차 안 계기판: 사람은 P인 줄, 차는 아직 D"""
-    o=plate(I["clus"],1.10+.07*u/1.75,W/2,DIS["c"][1] if "c" in DIS else 960);z=(1.10+.07*u/1.75)/1.10;X,Y=DIS.get("c",(540,960));bl=(u*3.2)%1<.62 or u>1.1
+    o=plate(I["clus"],1.10,W/2,960);m=np.full((H,W),0,"f4");cv2.fillPoly(m,[np.int32([(312,1508),(948,1522),(930,1838),(300,1830)])],1);m=cv2.GaussianBlur(m,(0,0),5)[...,None];o=o*(1-m)+(o*.10+np.array((30,22,16),"f4"))*m
+    z=1.38+.10*u/1.75;cx,cy=625,1675;M=np.float32([[z,0,540-cx*z],[0,z,1190-cy*z]]);o=cv2.warpAffine(o,M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT);o*=1-.9*np.clip((np.arange(H)-1440)/170,0,1)[:,None,None];bl=(u*3.2)%1<.62 or u>1.1;zz=z/1.38
     def f(d):
-        R=row(d,X,Y,"PRND",{"D":ORG} if bl else {},int(DIS.get("s",120)*z),int(18*z));x,y=R["P"];k=ss(u,.02,.2);lab(d,x+10,y-170,"여기 넣은 줄",54,WHT,u/.14);arrow(d,(x,y-130),(x,y-80),WHT,10,k,30)
-        if u>.55: x,y=R["D"];lab(d,x-30,y+185,"아직 전진!",84,ORG,(u-.55)/.14);arrow(d,(x,y+130),(x,y+80),ORG,12,1,34)
-    return draw(o,f)
+        R=row(d,540,1185,"PRND",{"D":ORG} if bl else {},int(136*zz),int(22*zz));x,y=R["P"];k=ss(u,.02,.2);lab(d,x+50,y-168,"여기 넣은 줄",56,WHT,u/.14);arrow(d,(x,y-134),(x,y-82),WHT,10,k,30)
+        if u>.55: x,y=R["D"];lab(d,x-40,y+168,"아직 전진!",80,ORG,(u-.55)/.14);arrow(d,(x,y+124),(x,y+80),ORG,12,1,34)
+    return draw(o.astype("f4"),f)
 WARM=((60,130,205),.10)
 def creep(t,u):
     """장 본 봉투를 들고 걸어오는 사람. 뒤에서 빈 차가 슬금슬금"""

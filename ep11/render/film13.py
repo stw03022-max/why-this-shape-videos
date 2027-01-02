@@ -81,7 +81,7 @@ def lever(t,u):
 KN={"hand1":(300,420),"hand2":(395,455),"pencil":(449,573)}
 def hand(o,k,p,s,r,a,tint=None): m,A=I[k];return put(o,m,A,p[0],p[1],s,a[0],a[1],-r,tint)
 def swap(t,u):
-    K=[(0,0),(.70,.46),(1.42,.60),(2.30,1.42),(3.66,3.28)];a=next(x for x in zip(K,K[1:]) if u<=x[1][0] or x[1] is K[-1]);v=(u-a[0][0])/(a[1][0]-a[0][0]);at=a[0][1]+(a[1][1]-a[0][1])*v;n=min(79,int(at*24));o=plate(I["bench"],1.04+.03*u/3.6,W/2,H/2) if "bench" in I else I["lab"].copy();dx,dy=jolt(u-2.30,7);o,q,J=over(o*.82,"swap",n,1,W/2,H/2,dx,dy,.62,20,(26,26));X=lambda c:q(J[c])
+    K=[(0,0),(.70,.46),(1.42,.60),(2.30,1.42),(3.66,3.28)];a=next(x for x in zip(K,K[1:]) if u<=x[1][0] or x[1] is K[-1]);v=(u-a[0][0])/(a[1][0]-a[0][0]);at=a[0][1]+(a[1][1]-a[0][1])*v;n=min(79,int(at*24));o=plate(I["bench"],1.04+.03*u/3.6,W/2,H/2) if "bench" in I else I["lab"].copy();dx,dy=jolt(u-2.30,7);o,q,J=over(o*.82,"swap",n,.86,W/2,H/2,dx,dy+135,.62,20,(26,26));X=lambda c:q(J[c])
     def f(d):
         e=u-2.42
         if u<1.0: lab(d,X("R")[0]+125,X("R")[1],"후진",60,ORG,1-ss(u,.35,.5))
@@ -102,12 +102,12 @@ def power(t,u):
                 for a,b in(((590,1345),(870,1565)),((870,1345),(590,1565))): p=(a[0]+(b[0]-a[0])*z,a[1]+(b[1]-a[1])*z);d.line([a,p],fill=(*INK,255),width=38);d.line([a,p],fill=(255,70,60,255),width=24)
     return draw(o,f)
 def spring(t,u):
-    n=min(77,int(u*24));o=plate(I["cons"],1.35,W/2,1100,bl=22)*.6 if "cons" in I else I["dark"].copy();z=1.10+.03*u;o,q,J=over(o,"spring",n,z,520,1000,0,60,.3);k=q(J["k"])
+    n=min(77,int(u*24));o=plate(I["cons"],1.35,W/2,1100,bl=22)*.6 if "cons" in I else I["dark"].copy();z=1.10+.03*u;o,q,J=over(o,"spring",n,z,520,1000,0,150,.3);k=q(J["k"])
     def f(d):
         for a in(.92,2.37):
             e=u-a
-            if 0<e<.95: s=ss(e,0,.16);arrow(d,(k[0]+205,k[1]-190),(k[0]+205,k[1]-190+190*s),GOLD,18,1,54);lab(d,k[0]+235,k[1]-215,"제자리로",62,GOLD,e/.14,"ms")
-            elif -.62<e<=0: lab(d,k[0]+235,k[1]-215,"밀면",62,WHT,(e+.62)/.14,"ms");arrow(d,(k[0]+205,k[1]),(k[0]+205,k[1]-190),WHT,14,ss(e,-.55,-.3),46)
+            if 0<e<.95: s=ss(e,0,.16);arrow(d,(k[0]+205,k[1]-190),(k[0]+205,k[1]-190+190*s),GOLD,18,1,54);lab(d,k[0]+255,k[1]-95,"제자리로",66,GOLD,e/.14,"lm")
+            elif -.62<e<=0: lab(d,k[0]+255,k[1]-95,"밀면",66,WHT,(e+.62)/.14,"lm");arrow(d,(k[0]+205,k[1]),(k[0]+205,k[1]-190),WHT,14,ss(e,-.55,-.3),46)
     return draw(o,f)
 def rule(t,u):
     o=plate(I["cons"],1.06+.05*u/4,W/2,960) if "cons" in I else I["dark"].copy();o=o*.62;on={}
